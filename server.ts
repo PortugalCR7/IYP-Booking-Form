@@ -3,7 +3,18 @@ import express, { type Express, type Request, type Response } from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { validateApplicationRequestBody } from './src/lib/validation.ts';
+import {
+  BOOKING_PAGE_URL as CONFIG_BOOKING_PAGE_URL,
+  CONTACT_EMAIL as CONFIG_CONTACT_EMAIL,
+  PRIVACY_URL as CONFIG_PRIVACY_URL,
+  STAY_CONNECTED_URL as CONFIG_STAY_CONNECTED_URL,
+} from './src/config/applicationConfig.ts';
+import {
+  isSafeHttpUrl,
+  isSafeMailtoEmail,
+  normalizeGoogleBookingEmbedUrl,
+  validateApplicationRequestBody,
+} from './src/lib/validation.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -11,6 +22,10 @@ const __dirname = path.dirname(__filename);
 export interface ServerOptions {
   webhookUrl?: string;
   webhookSecret?: string;
+  bookingPageUrl?: string;
+  privacyUrl?: string;
+  stayConnectedUrl?: string;
+  contactEmail?: string;
   fetchImpl?: typeof fetch;
   rateLimitMax?: number;
   rateLimitWindowMs?: number;
@@ -185,6 +200,99 @@ export function createApp(options: ServerOptions = {}): Express {
     } finally {
       clearTimeout(timeout);
     }
+  });
+
+  const resolvedBookingCache = new Map<string, { embedUrl: string; expiresAt: number }>();
+
+  async function resolveEmbedBookingUrl(rawUrl: string): Promise<string> {
+    if (!isSafeHttpUrl(rawUrl)) return '';
+    const trimmed = rawUrl.trim();
+    const parsed = new URL(trimmed);
+
+    // Resolve calendar.app.google short links (which send X-Frame-Options: SAMEORIGIN)
+    // to their underlying embeddable calendar.google.com appointment schedule URL (?gv=true).
+    if (parsed.protocol === 'https:' && parsed.hostname.toLowerCase() === 'calendar.app.google') {
+      const cached = resolvedBookingCache.get(trimmed);
+      if (cached && cached.expiresAt > Date.now()) {
+        return cached.embedUrl;
+      }
+
+      const fetchFn = options.fetchImpl ?? fetch;
+      for (const method of ['HEAD', 'GET'] as const) {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 5_000);
+        try {
+          const res = await fetchFn(trimmed, {
+            method,
+            redirect: 'manual',
+            signal: controller.signal,
+          });
+          const location = res.headers.get('location') || '';
+          if (location && isSafeHttpUrl(location)) {
+            const target = new URL(location);
+            if (
+              target.protocol === 'https:' &&
+              target.hostname.toLowerCase() === 'calendar.google.com'
+            ) {
+              const embedUrl = normalizeGoogleBookingEmbedUrl(target.toString());
+              resolvedBookingCache.set(trimmed, {
+                embedUrl,
+                expiresAt: Date.now() + 15 * 60 * 1000,
+              });
+              return embedUrl;
+            }
+          }
+        } catch {
+          // Try next method or fall through to normalized URL
+        } finally {
+          clearTimeout(timeout);
+        }
+      }
+    }
+
+    return normalizeGoogleBookingEmbedUrl(trimmed);
+  }
+
+  app.get('/api/config', async (_req: Request, res: Response) => {
+    const rawBooking = (
+      options.bookingPageUrl ??
+      CONFIG_BOOKING_PAGE_URL ??
+      ''
+    ).trim() ||
+      (process.env.BOOKING_PAGE_URL ?? process.env.VITE_BOOKING_PAGE_URL ?? '').trim();
+
+    const rawPrivacy = (
+      options.privacyUrl ??
+      CONFIG_PRIVACY_URL ??
+      ''
+    ).trim() ||
+      (process.env.PRIVACY_URL ?? process.env.VITE_PRIVACY_URL ?? '').trim();
+
+    const rawStayConnected = (
+      options.stayConnectedUrl ??
+      CONFIG_STAY_CONNECTED_URL ??
+      ''
+    ).trim() ||
+      (process.env.STAY_CONNECTED_URL ?? process.env.VITE_STAY_CONNECTED_URL ?? '').trim();
+
+    const rawContactEmail = (
+      options.contactEmail ??
+      CONFIG_CONTACT_EMAIL ??
+      ''
+    ).trim() ||
+      (process.env.CONTACT_EMAIL ?? process.env.VITE_CONTACT_EMAIL ?? '').trim();
+
+    const bookingPageUrl = isSafeHttpUrl(rawBooking) ? rawBooking : '';
+    const bookingEmbedUrl = bookingPageUrl ? await resolveEmbedBookingUrl(bookingPageUrl) : '';
+
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(200).json({
+      bookingPageUrl,
+      bookingEmbedUrl,
+      privacyUrl: isSafeHttpUrl(rawPrivacy) ? rawPrivacy : '',
+      stayConnectedUrl: isSafeHttpUrl(rawStayConnected) ? rawStayConnected : '',
+      contactEmail: isSafeMailtoEmail(rawContactEmail) ? rawContactEmail : '',
+    });
   });
 
   app.get('/api/health', (_req: Request, res: Response) => {

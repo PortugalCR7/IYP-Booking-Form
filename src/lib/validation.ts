@@ -167,6 +167,30 @@ export function isSafeMailtoEmail(raw: string): boolean {
   return validateEmail(raw);
 }
 
+/**
+ * Ensures Google Appointment Schedule URLs on calendar.google.com include
+ * `gv=true` so they render cleanly inside an inline iframe.
+ */
+export function normalizeGoogleBookingEmbedUrl(raw: string): string {
+  if (!isSafeHttpUrl(raw)) return '';
+  try {
+    const parsed = new URL(raw.trim());
+    const host = parsed.hostname.toLowerCase();
+    if (
+      host === 'calendar.google.com' &&
+      parsed.pathname.includes('/calendar/appointments/schedules/')
+    ) {
+      if (!parsed.searchParams.has('gv')) {
+        parsed.searchParams.set('gv', 'true');
+      }
+      return parsed.toString();
+    }
+    return parsed.toString();
+  } catch {
+    return '';
+  }
+}
+
 export function parseTrackingQuery(search: string): TrackingMetadata {
   const params = new URLSearchParams(search);
   const rawSource = (params.get('source') || '').trim().toLowerCase();

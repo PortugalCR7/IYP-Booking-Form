@@ -313,3 +313,90 @@ test('POST /api/application sends Content-Type application/json, follows redirec
   }
 });
 
+test('GET /api/config normalizes Google Appointment Schedule URLs with gv=true and resolves calendar.app.google short links', async () => {
+  const stubFetch: typeof fetch = async (input) => {
+    assert.equal(String(input), 'https://calendar.app.google/abc123XYZ');
+    return new Response(null, {
+      status: 302,
+      headers: {
+        location: 'https://calendar.google.com/calendar/appointments/schedules/AcZssZExample123',
+      },
+    });
+  };
+
+  const srvShort = await startTestServer({
+    bookingPageUrl: 'https://calendar.app.google/abc123XYZ',
+    contactEmail: 'david@example.com',
+    fetchImpl: stubFetch,
+  });
+
+  const srvDirect = await startTestServer({
+    bookingPageUrl: 'https://calendar.google.com/calendar/appointments/schedules/AcZssZDirect456',
+  });
+
+  try {
+    const res1 = await fetch(`${srvShort.baseUrl}/api/config`);
+    assert.equal(res1.status, 200);
+    assert.equal(res1.headers.get('cache-control'), 'no-store');
+    const data1 = (await res1.json()) as {
+      bookingPageUrl: string;
+      bookingEmbedUrl: string;
+      contactEmail: string;
+    };
+    assert.equal(data1.bookingPageUrl, 'https://calendar.app.google/abc123XYZ');
+    assert.equal(
+      data1.bookingEmbedUrl,
+      'https://calendar.google.com/calendar/appointments/schedules/AcZssZExample123?gv=true'
+    );
+    assert.equal(data1.contactEmail, 'david@example.com');
+
+    const res2 = await fetch(`${srvDirect.baseUrl}/api/config`);
+    assert.equal(res2.status, 200);
+    assert.equal(res2.headers.get('cache-control'), 'no-store');
+    const data2 = (await res2.json()) as { bookingEmbedUrl: string };
+    assert.equal(
+      data2.bookingEmbedUrl,
+      'https://calendar.google.com/calendar/appointments/schedules/AcZssZDirect456?gv=true'
+    );
+  } finally {
+    await srvShort.close();
+    await srvDirect.close();
+  }
+});
+
+test('GET /api/config falls back to GET redirect lookup if HEAD fails on calendar.app.google', async () => {
+  const methods: string[] = [];
+  const stubFetch: typeof fetch = async (_input, init) => {
+    const method = init?.method ?? 'GET';
+    methods.push(method);
+    if (method === 'HEAD') {
+      return new Response(null, { status: 405 });
+    }
+    return new Response(null, {
+      status: 302,
+      headers: {
+        location: 'https://calendar.google.com/calendar/appointments/schedules/AcZssZFallback789',
+      },
+    });
+  };
+
+  const srv = await startTestServer({
+    bookingPageUrl: 'https://calendar.app.google/fallbackTest',
+    fetchImpl: stubFetch,
+  });
+
+  try {
+    const res = await fetch(`${srv.baseUrl}/api/config`);
+    assert.equal(res.status, 200);
+    const data = (await res.json()) as { bookingEmbedUrl: string };
+    assert.deepEqual(methods, ['HEAD', 'GET']);
+    assert.equal(
+      data.bookingEmbedUrl,
+      'https://calendar.google.com/calendar/appointments/schedules/AcZssZFallback789?gv=true'
+    );
+  } finally {
+    await srv.close();
+  }
+});
+
+

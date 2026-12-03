@@ -16,9 +16,10 @@ interface ExitScreenProps {
   exitKey: ExitKey;
   firstName: string;
   onGoBack: () => void;
+  stayConnectedUrl?: string;
 }
 
-export function ExitScreen({ exitKey, firstName, onGoBack }: ExitScreenProps) {
+export function ExitScreen({ exitKey, firstName, onGoBack, stayConnectedUrl }: ExitScreenProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [recommendationsChoice, setRecommendationsChoice] = useState<'idle' | 'yes' | 'no'>('idle');
 
@@ -39,7 +40,8 @@ export function ExitScreen({ exitKey, firstName, onGoBack }: ExitScreenProps) {
     ? []
     : RECOMMENDATIONS[exitKey as NonCrisisExitKey].filter((item) => isSafeHttpUrl(item.url));
 
-  const showStayConnected = !config.isCrisis && isSafeHttpUrl(STAY_CONNECTED_URL);
+  const effectiveStayConnectedUrl = (stayConnectedUrl ?? STAY_CONNECTED_URL).trim();
+  const showStayConnected = !config.isCrisis && isSafeHttpUrl(effectiveStayConnectedUrl);
 
   return (
     <div>
@@ -97,7 +99,7 @@ export function ExitScreen({ exitKey, firstName, onGoBack }: ExitScreenProps) {
             {showStayConnected ? (
               <div className="mt-8">
                 <a
-                  href={STAY_CONNECTED_URL}
+                  href={effectiveStayConnectedUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-primary w-full sm:w-auto px-9"

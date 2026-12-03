@@ -7,7 +7,12 @@ import {
   UI_COPY,
   type CallPlatform,
 } from '../config/applicationConfig.ts';
-import { interpolateTemplate, isSafeHttpUrl, isSafeMailtoEmail } from '../lib/validation.ts';
+import {
+  interpolateTemplate,
+  isSafeHttpUrl,
+  isSafeMailtoEmail,
+  normalizeGoogleBookingEmbedUrl,
+} from '../lib/validation.ts';
 import { EditorialHeading } from './EditorialHeading.tsx';
 
 interface CalendarScreenProps {
@@ -18,6 +23,10 @@ interface CalendarScreenProps {
   retrying: boolean;
   onRetrySave: () => void;
   onBack: () => void;
+  bookingPageUrl?: string;
+  bookingEmbedUrl?: string;
+  contactEmail?: string;
+  configLoaded?: boolean;
 }
 
 export function CalendarScreen({
@@ -28,25 +37,36 @@ export function CalendarScreen({
   retrying,
   onRetrySave,
   onBack,
+  bookingPageUrl,
+  bookingEmbedUrl,
+  contactEmail,
+  configLoaded = true,
 }: CalendarScreenProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [iframeLoaded, setIframeLoaded] = useState(false);
 
-  const hasBookingUrl = isSafeHttpUrl(BOOKING_PAGE_URL);
-  const hasContactEmail = isSafeMailtoEmail(CONTACT_EMAIL);
+  const effectiveBookingUrl = (bookingPageUrl ?? BOOKING_PAGE_URL).trim();
+  const hasBookingUrl = isSafeHttpUrl(effectiveBookingUrl);
+  const effectiveEmbedUrl = hasBookingUrl
+    ? isSafeHttpUrl(bookingEmbedUrl ?? '')
+      ? (bookingEmbedUrl ?? '').trim()
+      : normalizeGoogleBookingEmbedUrl(effectiveBookingUrl)
+    : '';
+  const effectiveContactEmail = (contactEmail ?? CONTACT_EMAIL).trim();
+  const hasContactEmail = isSafeMailtoEmail(effectiveContactEmail);
 
   useEffect(() => {
     headingRef.current?.focus();
   }, []);
 
   useEffect(() => {
-    if (!hasBookingUrl) return;
+    if (!effectiveEmbedUrl) return;
     setIframeLoaded(false);
     const fallbackTimer = setTimeout(() => {
       setIframeLoaded(true);
-    }, 6000);
+    }, 4500);
     return () => clearTimeout(fallbackTimer);
-  }, [hasBookingUrl]);
+  }, [effectiveEmbedUrl]);
 
   const title = interpolateTemplate(CALENDAR_CONFIG.titleTemplate, {
     first_name: firstName.trim(),
@@ -105,7 +125,7 @@ export function CalendarScreen({
                 {CALENDAR_CONFIG.iframeTitle}
               </span>
               <a
-                href={BOOKING_PAGE_URL}
+                href={effectiveBookingUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 min-h-[44px] text-[13px] font-medium text-[var(--ink-helper)] hover:text-[#0b0b0c] underline underline-offset-4 transition-colors whitespace-nowrap"
@@ -115,11 +135,11 @@ export function CalendarScreen({
               </a>
             </div>
 
-            <div className="relative w-full min-h-[900px] md:min-h-[700px] rounded-[12px] overflow-hidden bg-white">
+            <div className="relative w-full h-[900px] md:h-[700px] min-h-[900px] md:min-h-[700px] rounded-[12px] overflow-hidden bg-white">
               {!iframeLoaded ? (
                 <div
                   aria-hidden="true"
-                  className="absolute inset-0 z-10 p-4 sm:p-6 flex flex-col gap-5 bg-white"
+                  className="absolute inset-0 z-0 p-4 sm:p-6 flex flex-col gap-5 bg-white pointer-events-none"
                 >
                   <div className="skeleton-bar h-7 w-48 rounded-[8px]">
                     <div className="skeleton-shimmer" />
@@ -149,20 +169,22 @@ export function CalendarScreen({
               ) : null}
 
               <iframe
-                src={BOOKING_PAGE_URL}
+                key={effectiveEmbedUrl}
+                src={effectiveEmbedUrl}
                 title={CALENDAR_CONFIG.iframeTitle}
+                width="100%"
+                height="700"
                 loading="eager"
+                referrerPolicy="no-referrer-when-downgrade"
                 onLoad={() => setIframeLoaded(true)}
-                className={`w-full min-h-[900px] md:min-h-[700px] border-0 block transition-opacity duration-[420ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                  iframeLoaded ? 'opacity-100' : 'opacity-0'
-                }`}
+                className="relative z-10 w-full h-[900px] md:h-[700px] min-h-[900px] md:min-h-[700px] border-0 block bg-transparent"
               />
             </div>
           </div>
 
           <div className="mt-6 px-2 flex flex-col gap-2 text-[15px]">
             <a
-              href={BOOKING_PAGE_URL}
+              href={effectiveBookingUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 min-h-[52px] font-medium text-[#0b0b0c] underline underline-offset-4 hover:opacity-75 transition-opacity w-fit"
@@ -173,7 +195,7 @@ export function CalendarScreen({
 
             {hasContactEmail ? (
               <a
-                href={`mailto:${CONTACT_EMAIL}`}
+                href={`mailto:${effectiveContactEmail}`}
                 className="inline-flex items-center min-h-[52px] text-[#3a3a3d] underline underline-offset-4 hover:text-[#0b0b0c] transition-colors w-fit"
               >
                 {CALENDAR_CONFIG.fallbackNoTimeWorks}
@@ -183,6 +205,27 @@ export function CalendarScreen({
             <p className="editorial-helper pt-1">{CALENDAR_CONFIG.closingNote}</p>
           </div>
         </>
+      ) : !configLoaded ? (
+        <div className="calendar-panel w-full p-5">
+          <div className="flex items-center justify-between gap-4 pb-3.5 mb-4 border-b border-black/[0.08]">
+            <span className="editorial-micro text-[#0b0b0c]">{CALENDAR_CONFIG.iframeTitle}</span>
+          </div>
+          <div
+            aria-hidden="true"
+            className="w-full h-[420px] p-4 flex flex-col gap-5 bg-white"
+          >
+            <div className="skeleton-bar h-7 w-48 rounded-[8px]">
+              <div className="skeleton-shimmer" />
+            </div>
+            <div className="grid grid-cols-7 gap-2 mt-2">
+              {Array.from({ length: 21 }).map((_, i) => (
+                <div key={i} className="skeleton-bar h-10 rounded-[8px]">
+                  <div className="skeleton-shimmer" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
       ) : (
         <div className="calendar-panel w-full p-5 sm:p-10">
           <div className="flex items-center justify-between gap-4 pb-3.5 mb-5 border-b border-black/[0.08]">
@@ -194,7 +237,7 @@ export function CalendarScreen({
           {hasContactEmail ? (
             <div className="mt-5">
               <a
-                href={`mailto:${CONTACT_EMAIL}`}
+                href={`mailto:${effectiveContactEmail}`}
                 className="inline-flex items-center min-h-[52px] text-[15px] font-medium text-[#0b0b0c] underline underline-offset-4 hover:opacity-75 transition-opacity"
               >
                 {CALENDAR_CONFIG.fallbackNoTimeWorks}

@@ -30,6 +30,7 @@ interface ContactQuestionProps {
   onChangeMarketingConsent: (val: boolean) => void;
   onChangeHoneypotWebsite: (val: string) => void;
   onContinue: () => void;
+  privacyUrl?: string;
 }
 
 interface RippleState {
@@ -54,6 +55,7 @@ export function ContactQuestion({
   onChangeMarketingConsent,
   onChangeHoneypotWebsite,
   onContinue,
+  privacyUrl,
 }: ContactQuestionProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const prefersReducedMotion = useReducedMotion();
@@ -99,7 +101,8 @@ export function ContactQuestion({
       : '';
 
   const isFormValid = firstNameCheck.valid && emailValid && whatsappCheck.valid;
-  const showPrivacyLink = isSafeHttpUrl(PRIVACY_URL);
+  const effectivePrivacyUrl = (privacyUrl ?? PRIVACY_URL).trim();
+  const showPrivacyLink = isSafeHttpUrl(effectivePrivacyUrl);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -285,7 +288,7 @@ export function ContactQuestion({
             <>
               {' '}
               <a
-                href={PRIVACY_URL}
+                href={effectivePrivacyUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-[#0b0b0c] underline underline-offset-4 hover:opacity-75 transition-opacity"

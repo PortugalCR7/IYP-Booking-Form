@@ -32,6 +32,7 @@ import {
   saveProgress,
   type ScreenState,
 } from './lib/storage.ts';
+import { useRuntimeConfig } from './lib/runtimeConfig.ts';
 import {
   INITIAL_ANSWERS,
   parsePrefillFragment,
@@ -140,6 +141,7 @@ export default function App() {
   const [retryingSave, setRetryingSave] = useState<boolean>(false);
   const lastFinalPayloadRef = useRef<ApplicationPayload | null>(null);
   const prefersReducedMotion = useReducedMotion();
+  const runtimeConfig = useRuntimeConfig(screen.type === 'calendar');
 
   // Strip URL fragment after reading prefill so personal data never remains in the URL
   useEffect(() => {
@@ -382,6 +384,10 @@ export default function App() {
                 retrying={retryingSave}
                 onRetrySave={handleRetryFinalSave}
                 onBack={handleBack}
+                bookingPageUrl={runtimeConfig.bookingPageUrl}
+                bookingEmbedUrl={runtimeConfig.bookingEmbedUrl}
+                contactEmail={runtimeConfig.contactEmail}
+                configLoaded={runtimeConfig.loaded}
               />
             </motion.div>
           </AnimatePresence>
@@ -399,6 +405,7 @@ export default function App() {
                 exitKey={screen.exitKey}
                 firstName={answers.first_name}
                 onGoBack={handleBack}
+                stayConnectedUrl={runtimeConfig.stayConnectedUrl}
               />
             ) : null}
 
@@ -479,6 +486,7 @@ export default function App() {
                     }
                     onChangeHoneypotWebsite={setHoneypotWebsite}
                     onContinue={() => handleAdvanceFromQuestion('contact', answers)}
+                    privacyUrl={runtimeConfig.privacyUrl}
                   />
                 ) : null}
 

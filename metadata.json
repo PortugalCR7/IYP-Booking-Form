@@ -1,0 +1,8 @@
+{
+  "name": "Ignite Your Purpose · Discovery Call",
+  "description": "Meet your guide at the threshold. Answer a few short questions and choose a time for a free 30-minute discovery call.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,127 @@
+/* Codex components: buttons, links, rules, art. */
+@layer components {
+
+/* ── Buttons: rectangular, never pills. Myth on the button, fact in a
+      .cx-note underneath (copy-deck rule 2). ── */
+.cx-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  min-height: var(--cx-control-h);
+  padding: 0 1.75rem;
+  font-family: var(--cx-font-wide);
+  font-size: var(--cx-size-btn);
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: center;
+  cursor: pointer;
+  isolation: isolate;
+  transition:
+    color var(--cx-dur-base) var(--cx-ease),
+    background-color var(--cx-dur-base) var(--cx-ease),
+    border-color var(--cx-dur-base) var(--cx-ease),
+    transform var(--cx-dur-fast) var(--cx-ease);
+}
+
+.cx-btn:active {
+  transform: scale(0.98);
+}
+
+.cx-btn:disabled,
+.cx-btn[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Primary: solid ink with an inset hairline that opens and turns gold on hover */
+.cx-btn--primary {
+  background: var(--cx-ink);
+  color: var(--cx-paper);
+  border: 1px solid var(--cx-ink);
+}
+
+.cx-btn--primary::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid color-mix(in srgb, var(--cx-paper) 35%, transparent);
+  pointer-events: none;
+  transition: inset var(--cx-dur-base) var(--cx-ease), border-color var(--cx-dur-base) var(--cx-ease);
+}
+
+.cx-btn--primary:not(:disabled):hover {
+  background: var(--cx-gold);
+  border-color: var(--cx-gold);
+}
+
+.cx-btn--primary:not(:disabled):hover::after {
+  inset: 6px;
+  border-color: color-mix(in srgb, var(--cx-paper) 60%, transparent);
+}
+
+/* Secondary: hairline outline at control contrast */
+.cx-btn--secondary {
+  background: transparent;
+  color: var(--cx-ink);
+  border: 1px solid var(--cx-rule-strong);
+}
+
+.cx-btn--secondary:not(:disabled):hover {
+  border-color: var(--cx-ink);
+  background: color-mix(in srgb, var(--cx-ink) 5%, transparent);
+}
+
+/* Optional leading star ornament */
+.cx-btn .cx-btn-star {
+  transition: transform var(--cx-dur-slow) var(--cx-ease);
+}
+
+.cx-btn:hover .cx-btn-star {
+  transform: rotate(90deg) scale(1.15);
+}
+
+/* ── Text link: italic gold, underline fills in on hover ── */
+.cx-link {
+  font-family: var(--cx-font-body);
+  font-style: italic;
+  font-size: 1.1rem;
+  color: var(--cx-gold);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--cx-gold) 35%, transparent);
+  text-underline-offset: 5px;
+  cursor: pointer;
+  transition: text-decoration-color 300ms ease;
+}
+
+.cx-link:hover {
+  text-decoration-color: currentColor;
+}
+
+/* ── Rules ── */
+.cx-rule {
+  border: 0;
+  border-top: 1px solid var(--cx-rule);
+}
+
+.cx-hairline {
+  border-color: var(--cx-rule);
+}
+
+/* ── Art: transparent ink etchings; chalk on night via --cx-art-filter ── */
+.cx-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: var(--cx-art-filter);
+  user-select: none;
+  pointer-events: none;
+  /* feather the sheet's edges so only the drawing remains */
+  -webkit-mask-image: radial-gradient(ellipse 70% 76% at 50% 46%, #000 70%, transparent 100%);
+  mask-image: radial-gradient(ellipse 70% 76% at 50% 46%, #000 70%, transparent 100%);
+}
+
+}

@@ -1,0 +1,81 @@
+/* =========================================================
+   CODEX TOKENS — "Celestial Codex" (v2 landing, /discover, booking form)
+   Scoped to `.cx` rather than :root so the legacy page (--iyp-* in
+   ../tokens.css) is untouched until v2 is promoted.
+
+   Themes:  parchment (default)  ·  night
+   Switch:  <div class="cx" data-cx-theme="night">
+   Contrast notes are measured on --cx-paper unless stated.
+   ========================================================= */
+@layer components {
+
+.cx {
+  /* ── Color: parchment ── */
+  --cx-paper: #e8e1d3;          /* page ground */
+  --cx-paper-2: #e0d7c6;        /* panels */
+  --cx-paper-3: #d6ccb8;        /* raised panels, wells */
+  --cx-ink: #1b1713;            /* primary text, primary button fill */
+  --cx-ink-2: #3a322a;          /* body text */
+  --cx-sepia: #5e5143;          /* notes, captions, ornaments */
+  --cx-gold: #6e5018;           /* accents, eyebrows, links: 5.7:1 (5.2:1 on paper-2) */
+  --cx-script: #5e4511;         /* script hairlines need more: 6.9:1 */
+  --cx-gold-bright: #b08a3e;    /* glints and glows only, never text */
+  --cx-rule-soft: rgba(27, 23, 19, 0.1);    /* decorative dividers */
+  --cx-rule: rgba(27, 23, 19, 0.22);        /* hairlines, card edges */
+  --cx-rule-strong: rgba(27, 23, 19, 0.5);  /* control outlines: >= 3:1 */
+  --cx-halo: rgba(232, 225, 211, 0.85);     /* lifts headlines off art */
+  --cx-shadow: rgba(60, 45, 25, 0.18);
+  --cx-art-filter: none;
+
+  /* ── Type families ── */
+  --cx-font-display: "Bodoni Moda", "Didot", "Bodoni 72", Georgia, serif;   /* ref: The One */
+  --cx-font-wide: "Lexend Peta", "Helvetica Neue", Arial, sans-serif;       /* ref: Eleven Eleven */
+  --cx-font-script: "Pinyon Script", "Snell Roundhand", cursive;            /* ref: Altesse Std */
+  --cx-font-body: "EB Garamond", Garamond, Georgia, serif;
+
+  /* ── Type scale ── */
+  --cx-size-floor: 0.75rem;                         /* nothing renders below 12px */
+  --cx-size-btn: 0.78rem;
+  --cx-size-note: 0.98rem;
+  --cx-size-body: 1.15rem;
+  --cx-size-lead: clamp(1.3rem, 2.2vw, 1.75rem);
+  --cx-size-display-sm: clamp(1.9rem, 4.2vw, 3.9rem);
+  --cx-size-display-md: clamp(2.3rem, 6.4vw, 6.25rem);
+  --cx-size-display: clamp(2.9rem, 9.2vw, 9rem);
+
+  /* ── Space ── */
+  --cx-gutter: clamp(1rem, 4vw, 3.5rem);
+  --cx-control-h: 3.5rem;       /* buttons and inputs: >= 44px touch target */
+
+  /* ── Motion (CSS side; framer side lives in motion.ts) ── */
+  --cx-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --cx-dur-fast: 160ms;
+  --cx-dur-base: 320ms;
+  --cx-dur-slow: 600ms;
+
+  /* native controls (checkboxes, scrollbars) follow the theme, not the legacy :root */
+  color-scheme: light;
+}
+
+/* ── Color: night ── */
+.cx[data-cx-theme="night"] {
+  --cx-paper: #11100e;
+  --cx-paper-2: #181613;
+  --cx-paper-3: #221f1a;
+  --cx-ink: #e8dfcd;
+  --cx-ink-2: #cfc4af;
+  --cx-sepia: #a8987e;
+  --cx-gold: #c9a54f;
+  --cx-script: #d9b862;
+  --cx-gold-bright: #e0bd67;
+  --cx-rule-soft: rgba(232, 223, 205, 0.09);
+  --cx-rule: rgba(232, 223, 205, 0.2);
+  --cx-rule-strong: rgba(232, 223, 205, 0.4);
+  --cx-halo: rgba(17, 16, 14, 0.85);
+  --cx-shadow: rgba(0, 0, 0, 0.5);
+  /* transparent ink etchings become chalk */
+  --cx-art-filter: invert(0.9) sepia(0.35) brightness(1.05);
+  color-scheme: dark;
+}
+
+}

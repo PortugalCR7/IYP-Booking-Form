@@ -181,7 +181,7 @@ export function SingleSelectQuestion({
                 <span className="relative z-10 flex flex-col gap-1 min-w-0 text-left">
                   <span
                     className={`text-[16px] leading-[1.38] font-medium ${
-                      isSelected ? 'text-white' : 'text-[#0b0b0c]'
+                      isSelected ? 'text-[var(--primary-fg)]' : 'text-[var(--ink-heading)]'
                     }`}
                   >
                     {option.label}
@@ -189,7 +189,7 @@ export function SingleSelectQuestion({
                   {option.description ? (
                     <span
                       className={`text-[14px] leading-[1.48] ${
-                        isSelected ? 'text-white/80' : 'text-[#3a3a3d]'
+                        isSelected ? 'text-[var(--primary-fg-soft)]' : 'text-[var(--ink-body)]'
                       }`}
                     >
                       {option.description}
@@ -201,8 +201,8 @@ export function SingleSelectQuestion({
                   aria-hidden="true"
                   className={`relative z-10 mt-0.5 w-5 h-5 rounded-full shrink-0 flex items-center justify-center transition-colors duration-200 ${
                     isSelected
-                      ? 'bg-white text-[#0b0b0c]'
-                      : 'border border-black/20 bg-transparent'
+                      ? 'bg-[var(--primary-fg)] text-[var(--ink-heading)]'
+                      : 'border border-[var(--line)] bg-transparent'
                   }`}
                 >
                   {isSelected ? <AnimatedCheck className="w-3.5 h-3.5" /> : null}

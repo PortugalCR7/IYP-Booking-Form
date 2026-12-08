@@ -145,7 +145,7 @@ export function ContactQuestion({
             <span aria-hidden="true" className="floating-underline" />
           </div>
           {firstNameError ? (
-            <p id="first_name-error" role="alert" className="mt-2 text-sm font-medium text-[#0b0b0c]">
+            <p id="first_name-error" role="alert" className="mt-2 text-sm font-medium text-[var(--form-error)]">
               {firstNameError}
             </p>
           ) : null}
@@ -174,7 +174,7 @@ export function ContactQuestion({
             <span aria-hidden="true" className="floating-underline" />
           </div>
           {emailError ? (
-            <p id="email-error" role="alert" className="mt-2 text-sm font-medium text-[#0b0b0c]">
+            <p id="email-error" role="alert" className="mt-2 text-sm font-medium text-[var(--form-error)]">
               {emailError}
             </p>
           ) : null}
@@ -182,7 +182,7 @@ export function ContactQuestion({
 
         {/* Call Platform */}
         <fieldset className="border-0 p-0 m-0 pt-1">
-          <legend className="block text-sm font-medium text-[#0b0b0c] mb-3">
+          <legend className="block text-sm font-medium text-[var(--ink-heading)] mb-3">
             {question.fields.callPlatformLabel}
           </legend>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -226,7 +226,7 @@ export function ContactQuestion({
                     />
                   ) : null}
                   {isSelected ? (
-                    <AnimatedCheck className="relative z-10 w-3.5 h-3.5 text-white shrink-0" />
+                    <AnimatedCheck className="relative z-10 w-3.5 h-3.5 text-[var(--primary-fg)] shrink-0" />
                   ) : null}
                   <span className="relative z-10">{option.label}</span>
                 </label>
@@ -258,7 +258,7 @@ export function ContactQuestion({
             <span aria-hidden="true" className="floating-underline" />
           </div>
           {whatsappError ? (
-            <p id="whatsapp-error" role="alert" className="mt-2 text-sm font-medium text-[#0b0b0c]">
+            <p id="whatsapp-error" role="alert" className="mt-2 text-sm font-medium text-[var(--form-error)]">
               {whatsappError}
             </p>
           ) : null}
@@ -282,7 +282,7 @@ export function ContactQuestion({
         </div>
 
         {/* Consent Line */}
-        <p className="text-[13px] leading-[1.58] text-[var(--ink-helper)]">
+        <p className="text-[15px] leading-[1.58] text-[var(--ink-helper)]">
           {question.fields.consentText}
           {showPrivacyLink ? (
             <>
@@ -291,7 +291,7 @@ export function ContactQuestion({
                 href={effectivePrivacyUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#0b0b0c] underline underline-offset-4 hover:opacity-75 transition-opacity"
+                className="text-[var(--ink-heading)] underline underline-offset-4 hover:opacity-75 transition-opacity"
               >
                 {question.fields.privacyLinkLabel}
               </a>
@@ -302,7 +302,7 @@ export function ContactQuestion({
         {/* Marketing Consent Checkbox */}
         <label
           htmlFor="marketing_consent"
-          className="flex items-start gap-3 min-h-[52px] py-2 cursor-pointer rounded-[8px]"
+          className="flex items-start gap-3 min-h-[52px] py-2 cursor-pointer rounded-none"
         >
           <input
             id="marketing_consent"
@@ -314,15 +314,15 @@ export function ContactQuestion({
           />
           <span
             aria-hidden="true"
-            className={`mt-0.5 w-5 h-5 rounded-[6px] border shrink-0 flex items-center justify-center transition-colors duration-200 ${
+            className={`mt-0.5 w-5 h-5 rounded-none border shrink-0 flex items-center justify-center transition-colors duration-200 ${
               marketingConsent
-                ? 'border-[#0b0b0c] bg-[#0b0b0c] text-white'
-                : 'border-black/25 bg-white'
+                ? 'border-[var(--ink-heading)] bg-[var(--ink-heading)] text-[var(--primary-fg)]'
+                : 'border-[var(--line)] bg-transparent'
             }`}
           >
             {marketingConsent ? <AnimatedCheck className="w-3.5 h-3.5" /> : null}
           </span>
-          <span className="text-[15px] text-[#3a3a3d] leading-[1.45]">
+          <span className="text-[15px] text-[var(--ink-body)] leading-[1.45]">
             {question.fields.marketingConsentLabel}
           </span>
         </label>

@@ -115,16 +115,16 @@ export function LivingBackdrop({ mode = 'ambient' }: LivingBackdropProps) {
         }`}
         style={{
           background:
-            'radial-gradient(circle at center, rgba(255,255,255,0.92) 0%, rgba(247,247,249,0.52) 42%, rgba(220,220,222,0) 72%)',
+            'radial-gradient(circle at center, color-mix(in srgb, var(--cx-gold-bright) 16%, transparent) 0%, color-mix(in srgb, var(--cx-paper) 40%, transparent) 42%, transparent 72%)',
         }}
       />
 
-      {/* 3 big out-of-focus gray orbs (80px blur, GPU-composited slow transform loops) */}
+      {/* 3 big out-of-focus sepia and gold orbs (80px blur, GPU-composited slow transform loops) */}
       <div
         className="orb-drift-a absolute -top-[14vmax] -left-[10vmax] w-[48vmax] h-[48vmax] rounded-full will-change-transform"
         style={{
           background:
-            'radial-gradient(circle, rgba(164,164,170,0.34) 0%, rgba(164,164,170,0) 72%)',
+            'radial-gradient(circle, color-mix(in srgb, var(--cx-sepia) 22%, transparent) 0%, transparent 72%)',
           filter: 'blur(80px)',
         }}
       />
@@ -133,7 +133,7 @@ export function LivingBackdrop({ mode = 'ambient' }: LivingBackdropProps) {
         className="orb-drift-b absolute top-[28%] -right-[12vmax] w-[52vmax] h-[52vmax] rounded-full will-change-transform"
         style={{
           background:
-            'radial-gradient(circle, rgba(138,138,144,0.28) 0%, rgba(138,138,144,0) 70%)',
+            'radial-gradient(circle, color-mix(in srgb, var(--cx-gold-bright) 20%, transparent) 0%, transparent 70%)',
           filter: 'blur(80px)',
         }}
       />
@@ -142,24 +142,24 @@ export function LivingBackdrop({ mode = 'ambient' }: LivingBackdropProps) {
         className="orb-drift-c absolute -bottom-[18vmax] left-[18%] w-[46vmax] h-[46vmax] rounded-full will-change-transform"
         style={{
           background:
-            'radial-gradient(circle, rgba(255,255,255,0.78) 0%, rgba(228,228,232,0) 70%)',
+            'radial-gradient(circle, color-mix(in srgb, var(--cx-paper-3) 70%, transparent) 0%, transparent 70%)',
           filter: 'blur(80px)',
         }}
       />
 
-      {/* Static SVG feTurbulence fine film-grain overlay (5% opacity, multiply, never animated) */}
+      {/* Static SVG feTurbulence paper grain (warm, multiply, never animated); same recipe as the Codex .cx surface */}
       <svg
-        className="fixed inset-0 w-full h-full opacity-[0.05] mix-blend-multiply"
+        className="fixed inset-0 w-full h-full opacity-[0.5] mix-blend-multiply"
         xmlns="http://www.w3.org/2000/svg"
       >
         <filter id="threshold-film-grain" x="0%" y="0%" width="100%" height="100%">
           <feTurbulence
             type="fractalNoise"
-            baseFrequency="0.78"
+            baseFrequency="0.75"
             numOctaves="3"
             stitchTiles="stitch"
           />
-          <feColorMatrix type="saturate" values="0" />
+          <feColorMatrix values="0 0 0 0 0.35 0 0 0 0 0.28 0 0 0 0 0.2 0 0 0 0.55 0" />
         </filter>
         <rect width="100%" height="100%" filter="url(#threshold-film-grain)" />
       </svg>

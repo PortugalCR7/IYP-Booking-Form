@@ -23,30 +23,39 @@ function readFile(relPath: string): string {
   return fs.readFileSync(path.join(ROOT, relPath), 'utf8');
 }
 
-test('The Threshold palette, Helvetica stack (zero external fonts/images), film grain, contrast, and reduced-motion rules', () => {
+test('Celestial Codex skin (IYP v2 tokens), paper grain, contrast, focus, and reduced-motion rules', () => {
   const indexHtml = readFile('index.html');
+  const mainTsx = readFile('src/main.tsx');
   const indexCss = readFile('src/index.css');
+  const codexTokens = readFile('src/styles/codex/tokens.css');
   const backdrop = readFile('src/components/LivingBackdrop.tsx');
   const arches = readFile('src/components/ThresholdArches.tsx');
 
-  // No external fonts, images, or scripts
+  // Fonts come from the shared Codex CSS, never from index.html; no legacy gold or Playfair
   assert.doesNotMatch(indexHtml, /fonts\.googleapis\.com/i);
   assert.doesNotMatch(indexHtml, /Playfair/i);
   assert.doesNotMatch(indexHtml, /#d4af37/i);
   assert.match(indexHtml, /<title>Ignite Your Purpose · Discovery Call<\/title>/);
+  assert.match(indexHtml, /<body class="cx /);
+  assert.match(mainTsx, /import '\.\/styles\/codex\/index\.css';\s*import '\.\/index\.css';/);
 
-  // Grayscale glass variables & typography
-  assert.match(indexCss, /--canvas-top:\s*#f4f4f5/);
-  assert.match(indexCss, /--canvas-bottom:\s*#dcdcde/);
-  assert.match(indexCss, /--panel-bg:\s*rgba\(255,\s*255,\s*255,\s*0\.72\)/);
+  // Codex tokens (vendored from v2) drive the form's aliases
+  assert.match(codexTokens, /--cx-paper:\s*#e8e1d3/);
+  assert.match(codexTokens, /--cx-ink:\s*#1b1713/);
+  assert.match(codexTokens, /--cx-gold:\s*#6e5018/);
+  assert.match(indexCss, /--canvas-top:\s*var\(--cx-paper\)/);
+  assert.match(indexCss, /--ink-heading:\s*var\(--cx-ink\)/);
+  assert.match(indexCss, /--line:\s*var\(--cx-rule-strong\)/);
+  assert.match(indexCss, /--form-error:\s*#8a2f1c/);
+  assert.match(indexCss, /font-family:\s*var\(--cx-font-display\)/);
+  assert.match(indexCss, /font-family:\s*var\(--cx-font-wide\)/);
+  assert.match(indexCss, /--option-radius:\s*0px/);
   assert.match(indexCss, /backdrop-filter:\s*blur\(18px\)/);
-  assert.match(indexCss, /"Helvetica Neue",\s*Helvetica,\s*Arial,\s*system-ui,\s*sans-serif/);
-  assert.match(indexCss, /clamp\(44px,\s*9vw,\s*120px\)/);
-  assert.match(indexCss, /clamp\(30px,\s*5\.2vw,\s*52px\)/);
-  assert.match(indexCss, /--option-radius:\s*14px/);
+  assert.doesNotMatch(indexCss, /#0b0b0c|Helvetica/);
 
-  // Focus outline 2px black with 3px offset, prefers-contrast, prefers-reduced-motion, tab-hidden pause
-  assert.match(indexCss, /outline:\s*2px solid #0b0b0c/);
+  // Gold focus ring, prefers-contrast, prefers-reduced-motion, tab-hidden pause, no horizontal scroll
+  assert.match(indexCss, /--focus-ring:\s*var\(--cx-gold\)/);
+  assert.match(indexCss, /outline:\s*2px solid var\(--focus-ring\)/);
   assert.match(indexCss, /outline-offset:\s*3px/);
   assert.match(indexCss, /@media \(prefers-contrast: more\)/);
   assert.match(indexCss, /@media \(prefers-reduced-motion: reduce\)/);
@@ -138,10 +147,10 @@ test('Layouts at 360px, 768px, and 1440px: no horizontal overflow, giant numeral
   assert.match(contents['src/components/CalendarScreen.tsx'], /Open in a new tab/);
   assert.match(contents['src/components/CalendarScreen.tsx'], /skeleton-shimmer/);
 
-  // Strictly grayscale everywhere (zero gold or colour accents)
+  // No legacy #d4af37 gold and no ad-hoc red utilities (colours come from Codex tokens)
   for (const [file, text] of Object.entries(contents)) {
     assert.doesNotMatch(text, /#d4af37/i, `${file} must not contain gold`);
-    assert.doesNotMatch(text, /text-red-|border-red-|bg-red-/, `${file} must remain grayscale`);
+    assert.doesNotMatch(text, /text-red-|border-red-|bg-red-/, `${file} must use Codex tokens for colour`);
   }
 });
 

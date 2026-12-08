@@ -45,7 +45,7 @@ export function ExitScreen({ exitKey, firstName, onGoBack, stayConnectedUrl }: E
 
   return (
     <div>
-      <div className="pb-5 mb-2 border-b border-black/[0.12]">
+      <div className="pb-5 mb-2 border-b border-[var(--cx-rule)]">
         <button type="button" onClick={onGoBack} className="btn-secondary-text -ml-1 -my-2">
           <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>{EXIT_UI_COPY.goBackButton}</span>
@@ -64,11 +64,11 @@ export function ExitScreen({ exitKey, firstName, onGoBack, stayConnectedUrl }: E
 
         {config.isCrisis ? (
           <>
-            <ul className="mt-8 divide-y divide-black/15 border-t border-b border-black/15">
+            <ul className="mt-8 divide-y divide-[var(--cx-rule)] border-t border-b border-[var(--cx-rule)]">
               {CRISIS_RESOURCES.map((resource) => (
                 <li
                   key={resource.id}
-                  className="min-h-[60px] py-4 text-[17px] leading-[1.55] text-[#0b0b0c]"
+                  className="min-h-[60px] py-4 text-[17px] leading-[1.55] text-[var(--ink-heading)]"
                 >
                   {resource.segments.map((seg, idx) =>
                     seg.href ? (
@@ -78,7 +78,7 @@ export function ExitScreen({ exitKey, firstName, onGoBack, stayConnectedUrl }: E
                         aria-label={seg.ariaLabel}
                         target={seg.external ? '_blank' : undefined}
                         rel={seg.external ? 'noopener noreferrer' : undefined}
-                        className="inline-block py-1 font-semibold text-[#0b0b0c] underline decoration-2 underline-offset-4 hover:opacity-70 transition-opacity"
+                        className="inline-block py-1 font-semibold text-[var(--ink-heading)] underline decoration-2 underline-offset-4 hover:opacity-70 transition-opacity"
                       >
                         {seg.text}
                       </a>
@@ -120,14 +120,14 @@ export function ExitScreen({ exitKey, firstName, onGoBack, stayConnectedUrl }: E
                       <button
                         type="button"
                         onClick={() => setRecommendationsChoice('yes')}
-                        className="option-surface flex items-center justify-center min-h-[54px] px-6 text-[15px] font-medium text-[#0b0b0c] cursor-pointer"
+                        className="option-surface flex items-center justify-center min-h-[54px] px-6 text-[15px] font-medium text-[var(--ink-heading)] cursor-pointer"
                       >
                         {EXIT_UI_COPY.recommendationsYes}
                       </button>
                       <button
                         type="button"
                         onClick={() => setRecommendationsChoice('no')}
-                        className="option-surface flex items-center justify-center min-h-[54px] px-6 text-[15px] font-medium text-[#3a3a3d] cursor-pointer"
+                        className="option-surface flex items-center justify-center min-h-[54px] px-6 text-[15px] font-medium text-[var(--ink-body)] cursor-pointer"
                       >
                         {EXIT_UI_COPY.recommendationsNo}
                       </button>
@@ -135,7 +135,7 @@ export function ExitScreen({ exitKey, firstName, onGoBack, stayConnectedUrl }: E
                   </div>
                 ) : (
                   <div>
-                    <h2 className="text-[22px] font-semibold tracking-[-0.025em] text-[#0b0b0c] mb-4">
+                    <h2 className="text-[22px] font-semibold tracking-[-0.025em] text-[var(--ink-heading)] mb-4">
                       {EXIT_UI_COPY.recommendationsHeading}
                     </h2>
                     <ul className="space-y-3">
@@ -145,13 +145,13 @@ export function ExitScreen({ exitKey, firstName, onGoBack, stayConnectedUrl }: E
                             href={item.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="option-surface flex items-center justify-between gap-3 w-full min-h-[56px] px-4 py-3.5 text-[#0b0b0c]"
+                            className="option-surface flex items-center justify-between gap-3 w-full min-h-[56px] px-4 py-3.5 text-[var(--ink-heading)]"
                           >
                             <span className="text-[16px] font-medium leading-snug">
                               {item.name}
                             </span>
                             <ExternalLink
-                              className="w-4 h-4 text-[#3a3a3d] shrink-0"
+                              className="w-4 h-4 text-[var(--ink-body)] shrink-0"
                               aria-hidden="true"
                             />
                           </a>

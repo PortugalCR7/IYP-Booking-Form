@@ -1,78 +1,77 @@
 @import "tailwindcss";
 
-:root {
-  color-scheme: light;
+/* ==========================================================================
+   DISCOVERY CALL FORM: Celestial Codex skin (IYP v2)
+   Tokens, type roles and the .cx surface come from ./styles/codex/
+   (vendored from the v2 site, imported first in main.tsx). This file keeps
+   the form's own class names and maps each one onto --cx-* tokens.
+   <body class="cx"> carries the tokens, so the aliases below live on .cx.
+   ========================================================================== */
 
-  /* Grayscale palette (strictly no colour accents) */
-  --canvas-top: #f4f4f5;
-  --canvas-bottom: #dcdcde;
-  --panel-bg: rgba(255, 255, 255, 0.72);
-  --panel-border: rgba(0, 0, 0, 0.08);
-  --panel-border-calm: rgba(0, 0, 0, 0.16);
-  --ink-heading: #0b0b0c;
-  --ink-body: #3a3a3d;
-  --ink-muted: #7a7a80;
-  --ink-helper: #56565c; /* >= 6.4:1 on frosted white glass */
-  --primary-bg: #0b0b0c;
-  --primary-fg: #ffffff;
-  --line: rgba(0, 0, 0, 0.12);
-  --line-hover: rgba(0, 0, 0, 0.28);
+.cx {
+  /* Ground */
+  --canvas-top: var(--cx-paper);
+  --canvas-bottom: var(--cx-paper-3);
 
-  /* Dimensional elevation */
-  --panel-radius: 20px;
-  --option-radius: 14px;
+  /* Panels: parchment plates with a hairline edge */
+  --panel-bg: color-mix(in srgb, var(--cx-paper-2) 82%, transparent);
+  --panel-solid: var(--cx-paper-2);
+  --panel-border: var(--cx-rule);
+  --panel-border-calm: var(--cx-rule-strong);
+  --sticky-bg: color-mix(in srgb, var(--cx-paper-2) 92%, transparent);
+
+  /* Ink: every text tier is a token, never opacity (contrast on the panel, worst case) */
+  --ink-heading: var(--cx-ink);      /* 12.2:1 */
+  --ink-body: var(--cx-ink-2);       /* 8.6:1 */
+  --ink-muted: var(--cx-sepia);      /* 5.3:1 */
+  --ink-helper: var(--cx-sepia);     /* 5.3:1 */
+  --ink-accent: var(--cx-gold);      /* 5.1:1 */
+  --form-error: #8a2f1c;             /* 5.8:1, same as /discover */
+
+  /* Controls */
+  --primary-bg: var(--cx-ink);
+  --primary-fg: var(--cx-paper);     /* 13.7:1 on ink */
+  --primary-fg-soft: color-mix(in srgb, var(--cx-paper) 84%, var(--cx-ink)); /* 9.9:1 on ink */
+  --line: var(--cx-rule-strong);     /* control outlines, 3.1:1 */
+  --line-hover: var(--cx-ink);
+  --focus-ring: var(--cx-gold);
+
+  /* Shape: Codex is rectangular (buttons are never pills) */
+  --panel-radius: 0px;
+  --option-radius: 0px;
+  --plate-inset: 6px;
+
+  /* Elevation: soft sepia shadows, no white glows */
   --shadow-panel:
-    inset 0 1px 0 rgba(255, 255, 255, 0.92),
-    0 1px 2px rgba(0, 0, 0, 0.06),
-    0 10px 28px rgba(0, 0, 0, 0.08),
-    0 34px 70px rgba(0, 0, 0, 0.11);
-  --shadow-ghost:
-    inset 0 1px 0 rgba(255, 255, 255, 0.7),
-    0 1px 2px rgba(0, 0, 0, 0.04),
-    0 10px 24px rgba(0, 0, 0, 0.05);
-  --shadow-option:
-    0 1px 2px rgba(0, 0, 0, 0.05),
-    0 4px 10px rgba(0, 0, 0, 0.03),
-    inset 0 1px 0 rgba(255, 255, 255, 0.88);
-  --shadow-option-hover:
-    0 8px 20px rgba(0, 0, 0, 0.09),
-    0 2px 6px rgba(0, 0, 0, 0.05),
-    inset 0 1px 0 rgba(255, 255, 255, 0.94);
-  --shadow-option-selected:
-    0 6px 18px rgba(0, 0, 0, 0.18),
-    0 2px 4px rgba(0, 0, 0, 0.1);
-  --shadow-button:
-    0 8px 24px rgba(0, 0, 0, 0.2),
-    0 2px 6px rgba(0, 0, 0, 0.1),
-    0 0 28px rgba(255, 255, 255, 0.55);
-  --shadow-button-hover:
-    0 14px 32px rgba(0, 0, 0, 0.26),
-    0 3px 8px rgba(0, 0, 0, 0.12),
-    0 0 34px rgba(255, 255, 255, 0.7);
-  --shadow-button-active:
-    0 3px 10px rgba(0, 0, 0, 0.2);
+    0 1px 0 color-mix(in srgb, var(--cx-paper) 70%, transparent),
+    0 30px 60px -32px var(--cx-shadow);
+  --shadow-ghost: 0 18px 40px -28px var(--cx-shadow);
+  --shadow-option: none;
+  --shadow-option-hover: 0 10px 24px -16px var(--cx-shadow);
+  --shadow-option-selected: 0 14px 34px -14px var(--cx-shadow);
 
   /* Typography */
-  --font-editorial: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --font-editorial: var(--cx-font-body);
 
   /* Motion */
-  --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-editorial: var(--cx-ease);
   --duration-step: 420ms;
 }
 
 @theme {
-  --font-sans: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --font-sans: "EB Garamond", Garamond, Georgia, serif;
 }
 
 html,
 body {
-  font-family: var(--font-editorial);
-  color: var(--ink-body);
-  background-color: var(--canvas-top);
   min-height: 100dvh;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: var(--cx-paper);
 }
 
 /* ==========================================================================
@@ -186,10 +185,13 @@ html.tab-hidden .skeleton-shimmer {
 }
 
 /* ==========================================================================
-   GLASS PANELS & GHOST STACK
+   PARCHMENT PLATES & GHOST STACK
    ========================================================================== */
 
-.glass-panel {
+.glass-panel,
+.glass-panel-calm,
+.calendar-panel {
+  position: relative;
   background-color: var(--panel-bg);
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
@@ -199,102 +201,132 @@ html.tab-hidden .skeleton-shimmer {
 }
 
 .glass-panel-calm {
-  background-color: rgba(255, 255, 255, 0.8);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
-  border: 1px solid var(--panel-border-calm);
-  border-radius: var(--panel-radius);
-  box-shadow: var(--shadow-panel);
+  border-color: var(--panel-border-calm);
 }
 
 .calendar-panel {
-  background-color: #ffffff;
-  border: 1px solid var(--panel-border);
-  border-radius: var(--panel-radius);
-  box-shadow: var(--shadow-panel);
+  background-color: var(--panel-solid);
 }
 
-.ghost-sheet {
-  background-color: rgba(255, 255, 255, 0.44);
-  border: 1px solid rgba(0, 0, 0, 0.055);
+/* Engraved plate frame: an inner hairline, like the primary button's inset rule */
+.glass-panel::before,
+.glass-panel-calm::before,
+.calendar-panel::before {
+  content: "";
+  position: absolute;
+  inset: var(--plate-inset);
+  border: 1px solid var(--cx-rule-soft);
+  pointer-events: none;
+}
+
+.ghost-sheet,
+.ghost-sheet-far {
+  background-color: color-mix(in srgb, var(--cx-paper-2) 55%, transparent);
+  border: 1px solid var(--cx-rule-soft);
   border-radius: var(--panel-radius);
   box-shadow: var(--shadow-ghost);
 }
 
 .ghost-sheet-far {
-  background-color: rgba(255, 255, 255, 0.28);
-  border: 1px solid rgba(0, 0, 0, 0.045);
-  border-radius: var(--panel-radius);
-  box-shadow: var(--shadow-ghost);
+  background-color: color-mix(in srgb, var(--cx-paper-3) 40%, transparent);
+}
+
+/* Giant ghosted step numeral: Didone figures in faint gold */
+.ghost-numeral {
+  font-family: var(--cx-font-display);
+  font-variation-settings: "opsz" 96;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: color-mix(in srgb, var(--cx-gold) 11%, transparent);
 }
 
 /* ==========================================================================
-   EDITORIAL TYPOGRAPHY
+   CODEX TYPOGRAPHY (form roles mapped onto cx-display / cx-body / cx-eyebrow)
    ========================================================================== */
 
 .hero-heading {
-  font-family: var(--font-editorial);
-  font-weight: 700;
-  font-size: clamp(44px, 9vw, 120px);
-  letter-spacing: -0.045em;
+  font-family: var(--cx-font-display);
+  font-variation-settings: "opsz" 40;
+  font-weight: 640;
+  font-size: clamp(2.6rem, 7.2vw, 6.25rem);
+  text-transform: uppercase;
+  letter-spacing: -0.012em;
   line-height: 0.92;
-  color: var(--ink-heading);
+  color: var(--cx-ink);
   text-align: left;
+  text-shadow: 0 0 0.35em var(--cx-halo), 0 0 0.08em var(--cx-halo);
 }
 
 .editorial-heading {
-  font-family: var(--font-editorial);
-  font-weight: 700;
-  font-size: clamp(30px, 5.2vw, 52px);
-  letter-spacing: -0.035em;
-  line-height: 1.04;
-  color: var(--ink-heading);
+  font-family: var(--cx-font-display);
+  font-variation-settings: "opsz" 28;
+  font-weight: 560;
+  font-size: clamp(1.85rem, 4.2vw, 2.9rem);
+  letter-spacing: -0.005em;
+  line-height: 1.1;
+  color: var(--cx-ink);
   text-align: left;
   text-wrap: balance;
 }
 
+/* Small screens: lower optical size = sturdier Didone hairlines */
+@media (max-width: 767px) {
+  .hero-heading,
+  .editorial-heading {
+    font-variation-settings: "opsz" 18;
+    font-weight: 600;
+  }
+}
+
 .editorial-body {
-  font-family: var(--font-editorial);
-  font-size: 17px;
-  line-height: 1.52;
+  font-family: var(--cx-font-body);
+  font-size: var(--cx-size-body);
+  line-height: 1.6;
   color: var(--ink-body);
+  text-wrap: pretty;
 }
 
 .editorial-body-calm {
-  font-family: var(--font-editorial);
-  font-size: 18px;
-  line-height: 1.62;
+  font-family: var(--cx-font-body);
+  font-size: 1.2rem;
+  line-height: 1.65;
   color: var(--ink-body);
+  text-wrap: pretty;
 }
 
+/* The fact under a CTA (cx-note): italic sepia */
 .editorial-helper {
-  font-family: var(--font-editorial);
-  font-size: 15px;
-  line-height: 1.5;
+  font-family: var(--cx-font-body);
+  font-style: italic;
+  font-size: var(--cx-size-note);
+  line-height: 1.45;
   color: var(--ink-helper);
 }
 
+/* Spaced wide caps (cx-eyebrow): eyebrow, step counter, panel labels */
 .editorial-micro {
-  font-family: var(--font-editorial);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.12em;
+  font-family: var(--cx-font-wide);
+  font-size: var(--cx-size-floor);
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  line-height: 1.6;
   text-transform: uppercase;
-  color: var(--ink-helper);
+  color: var(--ink-accent);
 }
 
 /* ==========================================================================
-   TACTILE OPTION CARDS (hover highlight sweep, spring snap, tap ripple)
+   OPTION CARDS (rectangular plates; selected = ink fill + inset hairline)
    ========================================================================== */
 
 .option-surface {
   position: relative;
   overflow: hidden;
-  background-color: rgba(255, 255, 255, 0.86);
+  background-color: color-mix(in srgb, var(--cx-paper) 62%, transparent);
   border: 1px solid var(--line);
   border-radius: var(--option-radius);
   box-shadow: var(--shadow-option);
   color: var(--ink-heading);
+  font-family: var(--cx-font-body);
   transition:
     transform 220ms var(--ease-editorial),
     box-shadow 220ms var(--ease-editorial),
@@ -303,7 +335,12 @@ html.tab-hidden .skeleton-shimmer {
     color 200ms var(--ease-editorial);
 }
 
-/* Thin highlight sweep across card once on hover */
+/* Option titles read as Garamond at a comfortable size */
+.option-surface .font-medium {
+  font-weight: 500;
+}
+
+/* Thin gold glint sweeps across the card once on hover */
 .option-surface::after {
   content: "";
   position: absolute;
@@ -312,7 +349,7 @@ html.tab-hidden .skeleton-shimmer {
   background: linear-gradient(
     105deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.72) 50%,
+    color-mix(in srgb, var(--cx-gold-bright) 22%, transparent) 50%,
     transparent 100%
   );
   transform: translate3d(-150%, 0, 0);
@@ -340,7 +377,7 @@ html.tab-hidden .skeleton-shimmer {
   transform: translate3d(0, -2px, 0);
   border-color: var(--line-hover);
   box-shadow: var(--shadow-option-hover);
-  background-color: #ffffff;
+  background-color: var(--cx-paper);
 }
 
 @keyframes option-select-spring {
@@ -359,15 +396,21 @@ html.tab-hidden .skeleton-shimmer {
   background-color: var(--primary-bg);
   border-color: var(--primary-bg);
   color: var(--primary-fg);
-  box-shadow: var(--shadow-option-selected);
+  box-shadow:
+    inset 0 0 0 4px var(--primary-bg),
+    inset 0 0 0 5px color-mix(in srgb, var(--cx-paper) 35%, transparent),
+    var(--shadow-option-selected);
   animation: option-select-spring 220ms var(--ease-editorial);
 }
 
 .option-surface[data-selected="true"]:hover {
   transform: translate3d(0, -2px, 0);
-  background-color: #171719;
-  border-color: #171719;
-  box-shadow: var(--shadow-button-hover);
+  background-color: var(--primary-bg);
+  border-color: var(--primary-bg);
+  box-shadow:
+    inset 0 0 0 6px var(--primary-bg),
+    inset 0 0 0 7px color-mix(in srgb, var(--cx-paper) 60%, transparent),
+    var(--shadow-option-selected);
 }
 
 .option-surface[data-disabled="true"] {
@@ -392,57 +435,73 @@ html.tab-hidden .skeleton-shimmer {
   width: 96px;
   height: 96px;
   border-radius: 9999px;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0) 70%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--cx-gold-bright) 45%, transparent) 0%, transparent 70%);
   pointer-events: none;
   animation: tap-ripple-expand 340ms var(--ease-editorial) forwards;
 }
 
 /* ==========================================================================
-   BUTTONS
+   BUTTONS (cx-btn--primary: solid ink, inset hairline opens, fill turns gold)
    ========================================================================== */
 
 .btn-primary {
   position: relative;
   overflow: hidden;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 52px;
-  height: 52px;
-  padding-left: 2rem;
-  padding-right: 2rem;
-  border-radius: 9999px;
+  gap: 0.9rem;
+  min-height: var(--cx-control-h);
+  height: var(--cx-control-h);
+  padding-left: 1.75rem;
+  padding-right: 1.75rem;
+  border: 1px solid var(--primary-bg);
+  border-radius: 0;
   background-color: var(--primary-bg);
   color: var(--primary-fg);
-  font-family: var(--font-editorial);
-  font-size: 15px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  box-shadow: var(--shadow-button);
+  font-family: var(--cx-font-wide);
+  font-size: var(--cx-size-btn);
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   white-space: nowrap;
   cursor: pointer;
   transition:
-    transform 180ms var(--ease-editorial),
-    box-shadow 180ms var(--ease-editorial),
-    background-color 180ms var(--ease-editorial),
+    transform var(--cx-dur-fast) var(--ease-editorial),
+    background-color var(--cx-dur-base) var(--ease-editorial),
+    border-color var(--cx-dur-base) var(--ease-editorial),
+    color var(--cx-dur-base) var(--ease-editorial),
     opacity 180ms var(--ease-editorial);
 }
 
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid color-mix(in srgb, var(--cx-paper) 35%, transparent);
+  pointer-events: none;
+  transition:
+    inset var(--cx-dur-base) var(--ease-editorial),
+    border-color var(--cx-dur-base) var(--ease-editorial);
+}
+
 .btn-primary:hover:not(:disabled) {
-  transform: translate3d(0, -2px, 0);
-  background-color: #18181b;
-  box-shadow: var(--shadow-button-hover);
+  background-color: var(--cx-gold);
+  border-color: var(--cx-gold);
+}
+
+.btn-primary:hover:not(:disabled)::after {
+  inset: 6px;
+  border-color: color-mix(in srgb, var(--cx-paper) 60%, transparent);
 }
 
 .btn-primary:active:not(:disabled) {
-  transform: translate3d(0, 1px, 0);
-  box-shadow: var(--shadow-button-active);
+  transform: scale(0.98);
 }
 
 .btn-primary:disabled {
-  background-color: rgba(11, 11, 12, 0.14);
-  color: #4a4a50;
-  box-shadow: none;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
@@ -462,13 +521,14 @@ html.tab-hidden .skeleton-shimmer {
   background: linear-gradient(
     105deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.34) 50%,
+    color-mix(in srgb, var(--cx-gold-bright) 40%, transparent) 50%,
     transparent 100%
   );
   animation: button-save-shimmer 560ms var(--ease-editorial) forwards;
   pointer-events: none;
 }
 
+/* Quiet text action (Back): italic Garamond, gold on hover */
 .btn-secondary-text {
   display: inline-flex;
   align-items: center;
@@ -478,20 +538,22 @@ html.tab-hidden .skeleton-shimmer {
   background: transparent;
   border: 0;
   color: var(--ink-body);
-  font-family: var(--font-editorial);
-  font-size: 14px;
-  font-weight: 500;
+  font-family: var(--cx-font-body);
+  font-style: italic;
+  font-size: 1.1rem;
+  font-weight: 400;
   white-space: nowrap;
   cursor: pointer;
-  transition: color 160ms var(--ease-editorial);
+  transition: color var(--cx-dur-fast) var(--ease-editorial);
 }
 
 .btn-secondary-text:hover {
-  color: var(--ink-heading);
+  color: var(--ink-accent);
 }
 
 /* ==========================================================================
-   BORDERLESS FLOATING-LABEL INPUTS (Contact & Final steps)
+   FLOATING-LABEL INPUTS (Contact & Final steps)
+   Label rests as Garamond, rises into wide caps like the /discover labels.
    ========================================================================== */
 
 .floating-field {
@@ -501,27 +563,34 @@ html.tab-hidden .skeleton-shimmer {
 
 .floating-input {
   width: 100%;
-  min-height: 56px;
+  min-height: var(--cx-control-h);
   padding: 22px 0 10px 0;
   background: transparent;
   border: 0;
-  border-bottom: 2px solid rgba(0, 0, 0, 0.16);
+  border-bottom: 1px solid var(--line);
   border-radius: 0;
   color: var(--ink-heading);
-  font-family: var(--font-editorial);
-  font-size: 17px;
+  font-family: var(--cx-font-body);
+  font-size: 1.2rem;
   line-height: 1.45;
   transition: border-color 200ms var(--ease-editorial);
 }
 
 .floating-input:focus {
-  outline: 2px solid var(--ink-heading);
-  outline-offset: 3px;
-  border-radius: 4px;
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 4px;
+  border-radius: 0;
 }
 
-.floating-input::placeholder {
+.floating-input::placeholder,
+.floating-textarea::placeholder {
   color: var(--ink-helper);
+  font-style: italic;
+}
+
+.floating-input[aria-invalid="true"],
+.floating-textarea[aria-invalid="true"] {
+  border-bottom-color: var(--form-error);
 }
 
 .floating-underline {
@@ -544,9 +613,11 @@ html.tab-hidden .skeleton-shimmer {
 .floating-label {
   position: absolute;
   left: 0;
-  top: 18px;
+  top: 20px;
   color: var(--ink-helper);
-  font-size: 16px;
+  font-family: var(--cx-font-body);
+  font-style: italic;
+  font-size: 1.15rem;
   font-weight: 400;
   line-height: 1.25;
   pointer-events: none;
@@ -558,39 +629,37 @@ html.tab-hidden .skeleton-shimmer {
 
 .floating-field[data-raised="true"] .floating-label,
 .floating-field:focus-within .floating-label {
-  transform: translate3d(0, -16px, 0) scale(0.76);
-  color: var(--ink-heading);
-  font-weight: 500;
+  transform: translate3d(0, -18px, 0) scale(0.8);
+  color: var(--ink-body);
 }
 
-/* Standard borderless underline textarea */
 .floating-textarea {
   width: 100%;
   min-height: 132px;
-  padding: 14px 0 12px 0;
-  background: transparent;
-  border: 0;
-  border-bottom: 2px solid rgba(0, 0, 0, 0.16);
+  padding: 14px 16px 12px 16px;
+  background: color-mix(in srgb, var(--cx-paper) 55%, transparent);
+  border: 1px solid var(--line);
   border-radius: 0;
   color: var(--ink-heading);
-  font-family: var(--font-editorial);
-  font-size: 17px;
+  font-family: var(--cx-font-body);
+  font-size: 1.15rem;
   line-height: 1.55;
   resize: vertical;
-}
-
-.floating-textarea::placeholder {
-  color: var(--ink-helper);
+  transition:
+    border-color var(--cx-dur-base) var(--ease-editorial),
+    background-color var(--cx-dur-base) var(--ease-editorial);
 }
 
 .floating-textarea:focus {
-  outline: 2px solid var(--ink-heading);
-  outline-offset: 3px;
-  border-radius: 4px;
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 4px;
+  border-radius: 0;
+  border-color: var(--ink-heading);
+  background: var(--cx-paper);
 }
 
 /* ==========================================================================
-   MONOCHROME SKELETON SHIMMER
+   PARCHMENT SKELETON SHIMMER
    ========================================================================== */
 
 @keyframes grayscale-shimmer {
@@ -605,7 +674,7 @@ html.tab-hidden .skeleton-shimmer {
 .skeleton-bar {
   position: relative;
   overflow: hidden;
-  background-color: rgba(0, 0, 0, 0.055);
+  background-color: color-mix(in srgb, var(--cx-paper-3) 70%, transparent);
 }
 
 .skeleton-shimmer {
@@ -614,7 +683,7 @@ html.tab-hidden .skeleton-shimmer {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.7) 50%,
+    color-mix(in srgb, var(--cx-paper) 80%, transparent) 50%,
     transparent 100%
   );
   animation: grayscale-shimmer 1.6s ease-in-out infinite;
@@ -622,6 +691,7 @@ html.tab-hidden .skeleton-shimmer {
 
 /* ==========================================================================
    FOCUS RINGS & HIGH-CONTRAST / REDUCED-MOTION HONOURING
+   Gold ring (5.1:1 on the panel) at 2px for visibility.
    ========================================================================== */
 
 a:focus-visible,
@@ -629,48 +699,53 @@ button:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible,
-[tabindex]:focus-visible,
+[tabindex]:not([tabindex="-1"]):focus-visible,
 label:has(:focus-visible) {
-  outline: 2px solid #0b0b0c;
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }
 
-[data-screen-heading]:focus {
+/* Headings receive focus programmatically on each step for screen readers;
+   like /discover, they don't draw a ring (they aren't interactive). */
+[data-screen-heading]:focus,
+[data-screen-heading]:focus-visible {
   outline: none;
 }
 
-[data-screen-heading]:focus-visible {
-  outline: 2px solid #0b0b0c;
-  outline-offset: 3px;
-  border-radius: 4px;
+.cx a {
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 5px;
+}
+
+.cx a:hover {
+  text-decoration-color: currentColor;
 }
 
 @media (prefers-contrast: more) {
-  :root {
-    --panel-bg: rgba(255, 255, 255, 0.96);
-    --panel-border: rgba(0, 0, 0, 0.35);
-    --panel-border-calm: rgba(0, 0, 0, 0.55);
+  .cx {
+    --panel-bg: var(--cx-paper);
+    --panel-border: var(--cx-ink);
+    --panel-border-calm: var(--cx-ink);
     --ink-heading: #000000;
-    --ink-body: #141416;
-    --ink-helper: #2c2c30;
-    --line: rgba(0, 0, 0, 0.35);
+    --ink-body: var(--cx-ink);
+    --ink-helper: var(--cx-ink-2);
+    --line: var(--cx-ink);
     --line-hover: #000000;
   }
 
   .glass-panel,
   .glass-panel-calm {
-    background-color: rgba(255, 255, 255, 0.96);
-    border-color: rgba(0, 0, 0, 0.4);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 
   .option-surface {
-    background-color: #ffffff;
-    border-color: rgba(0, 0, 0, 0.45);
+    background-color: var(--cx-paper);
   }
 
   .floating-input,
   .floating-textarea {
-    border-bottom-color: #000000;
+    border-bottom-color: var(--cx-ink);
   }
 }
 
@@ -699,5 +774,13 @@ label:has(:focus-visible) {
   .btn-primary:hover:not(:disabled),
   .btn-primary:active:not(:disabled) {
     transform: none !important;
+  }
+
+  .btn-primary,
+  .btn-primary::after,
+  .option-surface,
+  .floating-label,
+  .floating-underline {
+    transition: none !important;
   }
 }

@@ -113,7 +113,7 @@ export function StepShell({
           {paddedNumeral && showGhosts ? (
             <motion.span
               aria-hidden="true"
-              className="pointer-events-none select-none absolute -right-[0.06em] -bottom-[0.16em] font-extrabold leading-[0.82] tracking-[-0.06em] text-black/[0.045] tabular-nums"
+              className="pointer-events-none select-none absolute -right-[0.06em] -bottom-[0.16em] ghost-numeral leading-[0.82] tabular-nums"
               style={{ fontSize: 'min(40vw, 310px)' }}
               initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, x: 24 }}
               animate={{ opacity: 1, x: 0 }}

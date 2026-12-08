@@ -8,11 +8,11 @@ interface ThresholdArchesProps {
 }
 
 const ARCH_LAYERS = [
-  { inset: '0%', top: '0%', depth: 0.25, bg: 'linear-gradient(180deg, rgba(255,255,255,0.72) 0%, rgba(235,235,238,0.52) 100%)', spread: 1 },
-  { inset: '9%', top: '7%', depth: 0.48, bg: 'linear-gradient(180deg, rgba(246,246,248,0.78) 0%, rgba(224,224,228,0.58) 100%)', spread: 1.2 },
-  { inset: '18%', top: '14.5%', depth: 0.72, bg: 'linear-gradient(180deg, rgba(236,236,239,0.84) 0%, rgba(212,212,217,0.66) 100%)', spread: 1.45 },
-  { inset: '27%', top: '22%', depth: 0.92, bg: 'linear-gradient(180deg, rgba(224,224,228,0.88) 0%, rgba(198,198,204,0.72) 100%)', spread: 1.7 },
-  { inset: '36%', top: '30%', depth: 1.0, bg: 'linear-gradient(180deg, rgba(255,255,255,0.92) 0%, rgba(236,236,240,0.68) 100%)', spread: 2.0 },
+  { inset: '0%', top: '0%', depth: 0.25, bg: 'linear-gradient(180deg, color-mix(in srgb, var(--cx-paper) 80%, transparent) 0%, color-mix(in srgb, var(--cx-paper-2) 60%, transparent) 100%)', spread: 1 },
+  { inset: '9%', top: '7%', depth: 0.48, bg: 'linear-gradient(180deg, color-mix(in srgb, var(--cx-paper-2) 82%, transparent) 0%, color-mix(in srgb, var(--cx-paper-3) 62%, transparent) 100%)', spread: 1.2 },
+  { inset: '18%', top: '14.5%', depth: 0.72, bg: 'linear-gradient(180deg, color-mix(in srgb, var(--cx-paper-3) 84%, transparent) 0%, color-mix(in srgb, var(--cx-sepia) 22%, transparent) 100%)', spread: 1.45 },
+  { inset: '27%', top: '22%', depth: 0.92, bg: 'linear-gradient(180deg, color-mix(in srgb, var(--cx-paper-3) 90%, transparent) 0%, color-mix(in srgb, var(--cx-sepia) 32%, transparent) 100%)', spread: 1.7 },
+  { inset: '36%', top: '30%', depth: 1.0, bg: 'linear-gradient(180deg, color-mix(in srgb, var(--cx-paper) 94%, transparent) 0%, color-mix(in srgb, var(--cx-gold-bright) 26%, transparent) 100%)', spread: 2.0 },
 ] as const;
 
 const MAX_PARALLAX_PX = 14;
@@ -89,12 +89,12 @@ export function ThresholdArches({
               }}
             >
               <div
-                className="w-full h-full rounded-t-[999px] rounded-b-[14px]"
+                className="w-full h-full rounded-t-[999px]"
                 style={{
                   background: layer.bg,
-                  border: '1px solid rgba(255, 255, 255, 0.72)',
+                  border: '1px solid var(--cx-rule)',
                   boxShadow:
-                    'inset 0 12px 28px rgba(0, 0, 0, 0.075), inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 18px 40px rgba(0, 0, 0, 0.06)',
+                    'inset 0 12px 28px color-mix(in srgb, var(--cx-shadow) 45%, transparent), inset 0 0 0 4px color-mix(in srgb, var(--cx-paper) 35%, transparent), 0 18px 40px -12px var(--cx-shadow)',
                   transform: `scale(${openScale})`,
                   opacity: openOpacity,
                   transition: prefersReducedMotion
@@ -111,7 +111,7 @@ export function ThresholdArches({
           className="absolute left-[38%] right-[38%] bottom-0 h-[36%] rounded-t-[999px]"
           style={{
             background:
-              'radial-gradient(ellipse at 50% 85%, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0) 78%)',
+              'radial-gradient(ellipse at 50% 85%, color-mix(in srgb, var(--cx-gold-bright) 55%, transparent) 0%, transparent 78%)',
             opacity: opening ? 0 : 0.85,
             transition: 'opacity 360ms cubic-bezier(0.16, 1, 0.3, 1)',
           }}

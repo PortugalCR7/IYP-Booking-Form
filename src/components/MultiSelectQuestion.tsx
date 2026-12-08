@@ -165,13 +165,13 @@ export function MultiSelectQuestion({
                   ) : null}
                   <span
                     className={`relative z-10 font-medium text-left ${
-                      isSelected ? 'text-white' : 'text-[#0b0b0c]'
+                      isSelected ? 'text-[var(--primary-fg)]' : 'text-[var(--ink-heading)]'
                     }`}
                   >
                     {option.label}
                   </span>
                   {isSelected ? (
-                    <AnimatedCheck className="relative z-10 w-4 h-4 text-white shrink-0" />
+                    <AnimatedCheck className="relative z-10 w-4 h-4 text-[var(--primary-fg)] shrink-0" />
                   ) : null}
                 </label>
               );
@@ -221,7 +221,7 @@ export function MultiSelectQuestion({
 
                   <span
                     className={`relative z-10 text-[16px] leading-[1.4] font-medium text-left ${
-                      isSelected ? 'text-white' : 'text-[#0b0b0c]'
+                      isSelected ? 'text-[var(--primary-fg)]' : 'text-[var(--ink-heading)]'
                     }`}
                   >
                     {option.label}
@@ -229,10 +229,10 @@ export function MultiSelectQuestion({
 
                   <span
                     aria-hidden="true"
-                    className={`relative z-10 w-5 h-5 rounded-[6px] shrink-0 flex items-center justify-center transition-colors duration-200 ${
+                    className={`relative z-10 w-5 h-5 rounded-none shrink-0 flex items-center justify-center transition-colors duration-200 ${
                       isSelected
-                        ? 'bg-white text-[#0b0b0c]'
-                        : 'border border-black/25 bg-transparent'
+                        ? 'bg-[var(--primary-fg)] text-[var(--ink-heading)]'
+                        : 'border border-[var(--line)] bg-transparent'
                     }`}
                   >
                     {isSelected ? <AnimatedCheck className="w-3.5 h-3.5" /> : null}
@@ -270,7 +270,7 @@ export function MultiSelectQuestion({
             <p
               id={`${question.otherField}-error`}
               role="alert"
-              className="mt-2 text-sm font-medium text-[#0b0b0c]"
+              className="mt-2 text-sm font-medium text-[var(--form-error)]"
             >
               {UI_COPY.validation.otherRequired}
             </p>
@@ -281,7 +281,7 @@ export function MultiSelectQuestion({
       <div
         className={
           isChips
-            ? 'sticky bottom-0 z-20 mt-8 -mx-6 sm:-mx-12 -mb-6 sm:-mb-12 px-6 sm:px-12 py-4 bg-white/85 backdrop-blur-md border-t border-black/[0.08]'
+            ? 'sticky bottom-0 z-20 mt-8 -mx-6 sm:-mx-12 -mb-6 sm:-mb-12 px-6 sm:px-12 py-4 bg-[var(--sticky-bg)] backdrop-blur-md border-t border-[var(--cx-rule)]'
             : 'mt-8'
         }
       >

@@ -19,7 +19,7 @@ export function TopProgressHairline({ stepNumber }: { stepNumber: number }) {
 
   return (
     <div
-      className="fixed top-0 left-0 right-0 z-40 h-[2px] bg-black/[0.08] pointer-events-none"
+      className="fixed top-0 left-0 right-0 z-40 h-[2px] bg-[var(--cx-rule-soft)] pointer-events-none"
       role="progressbar"
       aria-valuenow={stepNumber}
       aria-valuemin={1}
@@ -27,16 +27,16 @@ export function TopProgressHairline({ stepNumber }: { stepNumber: number }) {
       aria-label={counterLabel}
     >
       <div
-        className="relative h-full bg-[#0b0b0c] transition-all duration-[420ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
+        className="relative h-full bg-[var(--cx-ink)] transition-all duration-[420ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
         style={{ width: `${progressPercent}%` }}
       >
         {/* Small glowing head at the leading edge */}
         <span
           aria-hidden="true"
-          className="absolute right-0 top-1/2 -translate-y-1/2 w-[10px] h-[4px] rounded-full bg-[#0b0b0c]"
+          className="absolute right-0 top-1/2 -translate-y-1/2 w-[10px] h-[4px] rounded-full bg-[var(--cx-gold-bright)]"
           style={{
             boxShadow:
-              '0 0 10px 2px rgba(11, 11, 12, 0.45), 0 0 4px 1px rgba(255, 255, 255, 0.9)',
+              '0 0 10px 2px color-mix(in srgb, var(--cx-gold-bright) 55%, transparent), 0 0 4px 1px color-mix(in srgb, var(--cx-paper) 90%, transparent)',
           }}
         />
       </div>
@@ -48,7 +48,7 @@ export function ProgressHeader({ stepNumber, counterNote, onBack }: ProgressHead
   const counterLabel = formatStepCounter(stepNumber, TOTAL_QUESTIONS);
 
   return (
-    <div className="flex items-start justify-between gap-4 pb-6 mb-2 border-b border-black/[0.08]">
+    <div className="flex items-start justify-between gap-4 pb-6 mb-2 border-b border-[var(--cx-rule)]">
       <button
         type="button"
         onClick={onBack}
@@ -61,7 +61,7 @@ export function ProgressHeader({ stepNumber, counterNote, onBack }: ProgressHead
       <div className="flex flex-col items-end justify-center text-right min-h-[36px] pt-1">
         <span className="editorial-micro tabular-nums whitespace-nowrap">{counterLabel}</span>
         {counterNote ? (
-          <span className="text-[13px] text-[var(--ink-helper)] mt-1 leading-snug">
+          <span className="text-[15px] text-[var(--ink-helper)] mt-1 leading-snug">
             {counterNote}
           </span>
         ) : null}

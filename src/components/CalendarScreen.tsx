@@ -79,7 +79,7 @@ export function CalendarScreen({
   return (
     <div className="w-full max-w-[640px] mx-auto">
       <div className="glass-panel p-6 sm:p-12 mb-6">
-        <div className="pb-5 mb-2 border-b border-black/[0.08]">
+        <div className="pb-5 mb-2 border-b border-[var(--cx-rule)]">
           <button type="button" onClick={onBack} className="btn-secondary-text -ml-1 -my-2">
             <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>{UI_COPY.backButton}</span>
@@ -89,7 +89,7 @@ export function CalendarScreen({
         {saveError ? (
           <div
             role="alert"
-            className="mt-5 mb-2 flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 rounded-[14px] bg-white border border-[#0b0b0c] text-sm text-[#0b0b0c]"
+            className="mt-5 mb-2 flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 bg-[var(--cx-paper)] border border-[var(--cx-gold)] text-sm text-[var(--ink-heading)]"
           >
             <span className="font-medium">{CALENDAR_CONFIG.saveErrorMessage}</span>
             <button
@@ -112,7 +112,7 @@ export function CalendarScreen({
 
           <p className="editorial-body mb-3">{CALENDAR_CONFIG.body}</p>
           <p className="editorial-helper mb-2">{hint}</p>
-          <p className="text-[15px] font-medium text-[#0b0b0c] leading-[1.5]">{platformHint}</p>
+          <p className="text-[15px] font-medium text-[var(--ink-heading)] leading-[1.5]">{platformHint}</p>
         </header>
       </div>
 
@@ -120,48 +120,48 @@ export function CalendarScreen({
         <>
           <div className="calendar-panel w-full p-5">
             {/* Slim header row inside the booking panel */}
-            <div className="flex items-center justify-between gap-4 pb-3.5 mb-4 border-b border-black/[0.08]">
-              <span className="editorial-micro text-[#0b0b0c]">
+            <div className="flex items-center justify-between gap-4 pb-3.5 mb-4 border-b border-[var(--cx-rule)]">
+              <span className="editorial-micro text-[var(--ink-heading)]">
                 {CALENDAR_CONFIG.iframeTitle}
               </span>
               <a
                 href={effectiveBookingUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 min-h-[44px] text-[13px] font-medium text-[var(--ink-helper)] hover:text-[#0b0b0c] underline underline-offset-4 transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 min-h-[44px] text-[15px] font-medium text-[var(--ink-helper)] hover:text-[var(--ink-heading)] underline underline-offset-4 transition-colors whitespace-nowrap"
               >
                 <span>Open in a new tab</span>
                 <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               </a>
             </div>
 
-            <div className="relative w-full h-[900px] md:h-[700px] min-h-[900px] md:min-h-[700px] rounded-[12px] overflow-hidden bg-white">
+            <div className="relative w-full h-[900px] md:h-[700px] min-h-[900px] md:min-h-[700px] overflow-hidden bg-white">
               {!iframeLoaded ? (
                 <div
                   aria-hidden="true"
                   className="absolute inset-0 z-0 p-4 sm:p-6 flex flex-col gap-5 bg-white pointer-events-none"
                 >
-                  <div className="skeleton-bar h-7 w-48 rounded-[8px]">
+                  <div className="skeleton-bar h-7 w-48 rounded-none">
                     <div className="skeleton-shimmer" />
                   </div>
-                  <div className="skeleton-bar h-4 w-72 max-w-full rounded-[8px]">
+                  <div className="skeleton-bar h-4 w-72 max-w-full rounded-none">
                     <div className="skeleton-shimmer" />
                   </div>
                   <div className="grid grid-cols-7 gap-2 mt-2">
                     {Array.from({ length: 28 }).map((_, i) => (
-                      <div key={i} className="skeleton-bar h-10 rounded-[8px]">
+                      <div key={i} className="skeleton-bar h-10 rounded-none">
                         <div className="skeleton-shimmer" />
                       </div>
                     ))}
                   </div>
                   <div className="flex flex-col gap-3 mt-4">
-                    <div className="skeleton-bar h-12 w-full rounded-[10px]">
+                    <div className="skeleton-bar h-12 w-full rounded-none">
                       <div className="skeleton-shimmer" />
                     </div>
-                    <div className="skeleton-bar h-12 w-full rounded-[10px]">
+                    <div className="skeleton-bar h-12 w-full rounded-none">
                       <div className="skeleton-shimmer" />
                     </div>
-                    <div className="skeleton-bar h-12 w-full rounded-[10px]">
+                    <div className="skeleton-bar h-12 w-full rounded-none">
                       <div className="skeleton-shimmer" />
                     </div>
                   </div>
@@ -187,7 +187,7 @@ export function CalendarScreen({
               href={effectiveBookingUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 min-h-[52px] font-medium text-[#0b0b0c] underline underline-offset-4 hover:opacity-75 transition-opacity w-fit"
+              className="inline-flex items-center gap-2 min-h-[52px] font-medium text-[var(--ink-heading)] underline underline-offset-4 hover:opacity-75 transition-opacity w-fit"
             >
               <span>{CALENDAR_CONFIG.fallbackCalendarNotLoading}</span>
               <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -196,7 +196,7 @@ export function CalendarScreen({
             {hasContactEmail ? (
               <a
                 href={`mailto:${effectiveContactEmail}`}
-                className="inline-flex items-center min-h-[52px] text-[#3a3a3d] underline underline-offset-4 hover:text-[#0b0b0c] transition-colors w-fit"
+                className="inline-flex items-center min-h-[52px] text-[var(--ink-body)] underline underline-offset-4 hover:text-[var(--ink-heading)] transition-colors w-fit"
               >
                 {CALENDAR_CONFIG.fallbackNoTimeWorks}
               </a>
@@ -207,19 +207,19 @@ export function CalendarScreen({
         </>
       ) : !configLoaded ? (
         <div className="calendar-panel w-full p-5">
-          <div className="flex items-center justify-between gap-4 pb-3.5 mb-4 border-b border-black/[0.08]">
-            <span className="editorial-micro text-[#0b0b0c]">{CALENDAR_CONFIG.iframeTitle}</span>
+          <div className="flex items-center justify-between gap-4 pb-3.5 mb-4 border-b border-[var(--cx-rule)]">
+            <span className="editorial-micro text-[var(--ink-heading)]">{CALENDAR_CONFIG.iframeTitle}</span>
           </div>
           <div
             aria-hidden="true"
             className="w-full h-[420px] p-4 flex flex-col gap-5 bg-white"
           >
-            <div className="skeleton-bar h-7 w-48 rounded-[8px]">
+            <div className="skeleton-bar h-7 w-48 rounded-none">
               <div className="skeleton-shimmer" />
             </div>
             <div className="grid grid-cols-7 gap-2 mt-2">
               {Array.from({ length: 21 }).map((_, i) => (
-                <div key={i} className="skeleton-bar h-10 rounded-[8px]">
+                <div key={i} className="skeleton-bar h-10 rounded-none">
                   <div className="skeleton-shimmer" />
                 </div>
               ))}
@@ -228,8 +228,8 @@ export function CalendarScreen({
         </div>
       ) : (
         <div className="calendar-panel w-full p-5 sm:p-10">
-          <div className="flex items-center justify-between gap-4 pb-3.5 mb-5 border-b border-black/[0.08]">
-            <span className="editorial-micro text-[#0b0b0c]">{CALENDAR_CONFIG.iframeTitle}</span>
+          <div className="flex items-center justify-between gap-4 pb-3.5 mb-5 border-b border-[var(--cx-rule)]">
+            <span className="editorial-micro text-[var(--ink-heading)]">{CALENDAR_CONFIG.iframeTitle}</span>
           </div>
 
           <p className="editorial-body">{CALENDAR_CONFIG.emptyBookingUrlNotice}</p>
@@ -238,7 +238,7 @@ export function CalendarScreen({
             <div className="mt-5">
               <a
                 href={`mailto:${effectiveContactEmail}`}
-                className="inline-flex items-center min-h-[52px] text-[15px] font-medium text-[#0b0b0c] underline underline-offset-4 hover:opacity-75 transition-opacity"
+                className="inline-flex items-center min-h-[52px] text-[15px] font-medium text-[var(--ink-heading)] underline underline-offset-4 hover:opacity-75 transition-opacity"
               >
                 {CALENDAR_CONFIG.fallbackNoTimeWorks}
               </a>

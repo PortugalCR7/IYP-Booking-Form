@@ -1,0 +1,9 @@
+/* Celestial Codex: the shared design system for the v2 landing page,
+   /discover and the booking form. Plain CSS (no Tailwind required), so
+   standalone apps can import it as-is. Guide: ./README.md */
+@import './fonts.css';
+@import './tokens.css';
+@import './base.css';
+@import './type.css';
+@import './components.css';
+@import './motion.css';

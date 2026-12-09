@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { useReducedMotion } from 'motion/react';
 import {
   UI_COPY,
   type MultiChoiceQuestionConfig,
   type SelectOption,
 } from '../config/applicationConfig.ts';
-import { AnimatedCheck } from './AnimatedCheck.tsx';
-import { EditorialHeading } from './EditorialHeading.tsx';
+import { Arrow } from './Art.tsx';
+import { OptionMark, QuestionHeading } from './QuestionHeading.tsx';
 
 interface MultiSelectQuestionProps {
   question: MultiChoiceQuestionConfig;
@@ -17,13 +16,6 @@ interface MultiSelectQuestionProps {
   onContinue: () => void;
 }
 
-interface RippleState {
-  optionValue: string;
-  x: number;
-  y: number;
-  id: number;
-}
-
 export function MultiSelectQuestion({
   question,
   selectedValues,
@@ -32,15 +24,11 @@ export function MultiSelectQuestion({
   onChangeOther,
   onContinue,
 }: MultiSelectQuestionProps) {
-  const headingRef = useRef<HTMLHeadingElement>(null);
   const otherInputRef = useRef<HTMLInputElement>(null);
-  const prefersReducedMotion = useReducedMotion();
   const [otherTouched, setOtherTouched] = useState(false);
-  const [ripple, setRipple] = useState<RippleState | null>(null);
 
   useEffect(() => {
     setOtherTouched(false);
-    headingRef.current?.focus();
   }, [question.id]);
 
   const hasOtherSelected = selectedValues.includes('other');
@@ -55,17 +43,6 @@ export function MultiSelectQuestion({
     isOtherValid;
 
   const showOtherError = hasOtherSelected && otherTouched && otherValue.trim().length === 0;
-
-  const triggerRipple = (e: React.PointerEvent<HTMLLabelElement>, optionValue: string) => {
-    if (prefersReducedMotion) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    setRipple({
-      optionValue,
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-      id: Date.now(),
-    });
-  };
 
   const handleToggle = (option: SelectOption) => {
     const isCurrentlySelected = selectedValues.includes(option.value);
@@ -119,174 +96,81 @@ export function MultiSelectQuestion({
   const isChips = question.layout === 'chips';
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="pt-4">
-      <EditorialHeading headingRef={headingRef} text={question.heading} />
+    <form onSubmit={handleSubmit} noValidate className="bf-question">
+      <QuestionHeading
+        focusKey={question.id}
+        stepNumber={question.stepNumber}
+        eyebrow={question.counterNote}
+        text={question.heading}
+        sub={question.sub}
+        helper={question.helper}
+      />
 
-      {question.helper ? (
-        <p className="editorial-helper mb-7">{question.helper}</p>
-      ) : (
-        <div className="h-4" aria-hidden="true" />
-      )}
-
-      <fieldset className="border-0 p-0 m-0">
+      <fieldset className="bf-fieldset">
         <legend className="sr-only">{question.heading}</legend>
-
-        {isChips ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            {question.options.map((option) => {
-              const isSelected = selectedValues.includes(option.value);
-              const inputId = `${question.id}-${option.value}`;
-              const activeRipple =
-                ripple && ripple.optionValue === option.value ? ripple : null;
-              return (
-                <label
-                  key={option.value}
-                  htmlFor={inputId}
-                  data-selected={isSelected ? 'true' : 'false'}
-                  onPointerDown={(e) => triggerRipple(e, option.value)}
-                  className="option-surface flex items-center justify-between gap-3 w-full min-h-[52px] px-4 py-3 text-[15px] leading-snug cursor-pointer"
-                >
-                  <input
-                    id={inputId}
-                    type="checkbox"
-                    name={question.id}
-                    value={option.value}
-                    checked={isSelected}
-                    onChange={() => handleToggle(option)}
-                    className="sr-only"
-                  />
-                  {activeRipple ? (
-                    <span
-                      key={activeRipple.id}
-                      aria-hidden="true"
-                      className="tap-ripple"
-                      style={{ left: activeRipple.x, top: activeRipple.y }}
-                    />
-                  ) : null}
-                  <span
-                    className={`relative z-10 font-medium text-left ${
-                      isSelected ? 'text-white' : 'text-[#0b0b0c]'
-                    }`}
-                  >
-                    {option.label}
-                  </span>
-                  {isSelected ? (
-                    <AnimatedCheck className="relative z-10 w-4 h-4 text-white shrink-0" />
-                  ) : null}
-                </label>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-3">
-            {question.options.map((option) => {
-              const isSelected = selectedValues.includes(option.value);
-              const isAtCap =
-                !isSelected &&
-                maxSelections !== undefined &&
-                selectedValues.length >= maxSelections;
-              const inputId = `${question.id}-${option.value}`;
-              const activeRipple =
-                ripple && ripple.optionValue === option.value ? ripple : null;
-              return (
-                <label
-                  key={option.value}
-                  htmlFor={inputId}
-                  data-selected={isSelected ? 'true' : 'false'}
-                  data-disabled={isAtCap ? 'true' : 'false'}
-                  onPointerDown={(e) => {
-                    if (!isAtCap) triggerRipple(e, option.value);
-                  }}
-                  className="option-surface flex items-center justify-between gap-4 w-full min-h-[56px] px-4 py-4 cursor-pointer"
-                >
-                  <input
-                    id={inputId}
-                    type="checkbox"
-                    name={question.id}
-                    value={option.value}
-                    checked={isSelected}
-                    disabled={isAtCap}
-                    onChange={() => handleToggle(option)}
-                    className="sr-only"
-                  />
-
-                  {activeRipple ? (
-                    <span
-                      key={activeRipple.id}
-                      aria-hidden="true"
-                      className="tap-ripple"
-                      style={{ left: activeRipple.x, top: activeRipple.y }}
-                    />
-                  ) : null}
-
-                  <span
-                    className={`relative z-10 text-[16px] leading-[1.4] font-medium text-left ${
-                      isSelected ? 'text-white' : 'text-[#0b0b0c]'
-                    }`}
-                  >
-                    {option.label}
-                  </span>
-
-                  <span
-                    aria-hidden="true"
-                    className={`relative z-10 w-5 h-5 rounded-[6px] shrink-0 flex items-center justify-center transition-colors duration-200 ${
-                      isSelected
-                        ? 'bg-white text-[#0b0b0c]'
-                        : 'border border-black/25 bg-transparent'
-                    }`}
-                  >
-                    {isSelected ? <AnimatedCheck className="w-3.5 h-3.5" /> : null}
-                  </span>
-                </label>
-              );
-            })}
-          </div>
-        )}
+        <div className="bf-options" data-compact={isChips} data-multi="true">
+          {question.options.map((option) => {
+            const isSelected = selectedValues.includes(option.value);
+            const isAtCap = !isSelected && maxSelections !== undefined && selectedValues.length >= maxSelections;
+            const inputId = `${question.id}-${option.value}`;
+            return (
+              <label
+                key={option.value}
+                htmlFor={inputId}
+                data-selected={isSelected}
+                data-disabled={isAtCap}
+                className="bf-option"
+              >
+                <input
+                  id={inputId}
+                  type="checkbox"
+                  name={question.id}
+                  value={option.value}
+                  checked={isSelected}
+                  disabled={isAtCap}
+                  onChange={() => handleToggle(option)}
+                  className="sr-only"
+                />
+                <OptionMark selected={isSelected} shape="square" />
+                <span className="bf-option-text">
+                  <span className="bf-option-label">{option.label}</span>
+                </span>
+              </label>
+            );
+          })}
+        </div>
       </fieldset>
 
       {hasOtherSelected && question.otherField ? (
-        <div className="mt-6">
-          <div className="floating-field" data-raised={otherValue.length > 0 ? 'true' : 'false'}>
-            <input
-              ref={otherInputRef}
-              id={question.otherField}
-              name={question.otherField}
-              type="text"
-              value={otherValue}
-              maxLength={maxOtherLength}
-              required
-              aria-invalid={showOtherError}
-              aria-describedby={showOtherError ? `${question.otherField}-error` : undefined}
-              onChange={(e) => onChangeOther(e.target.value.slice(0, maxOtherLength))}
-              onBlur={() => setOtherTouched(true)}
-              className="floating-input"
-            />
-            <label htmlFor={question.otherField} className="floating-label">
-              Something else
-            </label>
-            <span aria-hidden="true" className="floating-underline" />
-          </div>
+        <div className="bf-field bf-other">
+          <label htmlFor={question.otherField} className="bf-label">
+            Something else
+          </label>
+          <input
+            ref={otherInputRef}
+            id={question.otherField}
+            name={question.otherField}
+            type="text"
+            value={otherValue}
+            maxLength={maxOtherLength}
+            required
+            aria-invalid={showOtherError}
+            aria-describedby={showOtherError ? `${question.otherField}-error` : undefined}
+            onChange={(e) => onChangeOther(e.target.value.slice(0, maxOtherLength))}
+            onBlur={() => setOtherTouched(true)}
+            className="bf-input"
+          />
           {showOtherError ? (
-            <p
-              id={`${question.otherField}-error`}
-              role="alert"
-              className="mt-2 text-sm font-medium text-[#0b0b0c]"
-            >
+            <p id={`${question.otherField}-error`} role="alert" className="bf-error">
               {UI_COPY.validation.otherRequired}
             </p>
           ) : null}
         </div>
       ) : null}
 
-      <div
-        className={
-          isChips
-            ? 'sticky bottom-0 z-20 mt-8 -mx-6 sm:-mx-12 -mb-6 sm:-mb-12 px-6 sm:px-12 py-4 bg-white/85 backdrop-blur-md border-t border-black/[0.08]'
-            : 'mt-8'
-        }
-      >
-        <button type="submit" disabled={!isValid} className="btn-primary w-full sm:w-auto px-9">
-          {question.buttonLabel ?? UI_COPY.continueButton}
+      <div className={isChips ? 'bf-actions bf-actions--sticky' : 'bf-actions'}>
+        <button type="submit" disabled={!isValid} className="cx-btn cx-btn--primary bf-btn">
+          {question.buttonLabel ?? UI_COPY.continueButton} <Arrow />
         </button>
       </div>
     </form>

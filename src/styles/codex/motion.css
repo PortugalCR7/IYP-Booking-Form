@@ -1,0 +1,47 @@
+/* Codex ambient motion. Reveals are framer-motion (see motion.ts).
+   Everything here stops under prefers-reduced-motion. */
+@layer components {
+
+@keyframes cx-drift {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+/* Art breathes 8px over 9s */
+.cx-drift {
+  animation: cx-drift 9s ease-in-out infinite;
+}
+
+@keyframes cx-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Orbit rings */
+.cx-spin-slow {
+  animation: cx-spin 160s linear infinite;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
+.cx-spin-slower {
+  animation: cx-spin 260s linear infinite reverse;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cx-drift,
+  .cx-spin-slow,
+  .cx-spin-slower {
+    animation: none;
+  }
+
+  .cx,
+  .cx-btn,
+  .cx-btn::after,
+  .cx-btn .cx-btn-star {
+    transition: none;
+  }
+}
+
+}

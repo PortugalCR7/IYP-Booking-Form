@@ -1,0 +1,58 @@
+/* Codex surface: ground, paper grain, focus and selection.
+   Put `.cx` on the root element of any page or app that uses the system. */
+@layer components {
+
+.cx {
+  background-color: var(--cx-paper);
+  color: var(--cx-ink);
+  font-family: var(--cx-font-body);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  overflow-x: clip;
+  position: relative;
+  transition: background-color 400ms ease, color 400ms ease;
+}
+
+/* Paper grain + soft vignette, fixed behind everything */
+.cx::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse at 50% 40%, transparent 55%, var(--cx-shadow) 100%),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.28 0 0 0 0 0.2 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.55;
+  mix-blend-mode: multiply;
+}
+
+.cx[data-cx-theme="night"]::before {
+  opacity: 0.35;
+  mix-blend-mode: screen;
+}
+
+.cx > * {
+  position: relative;
+  z-index: 1;
+}
+
+.cx ::selection {
+  background: color-mix(in srgb, var(--cx-gold) 30%, transparent);
+}
+
+.cx :focus-visible {
+  outline: 1.5px solid var(--cx-gold);
+  outline-offset: 4px;
+}
+
+}
+
+/* Copy bridge, deliberately unlayered.
+   Admin copy marks script words with <span class="text-gold">. On Tailwind
+   pages that is also a utility (legacy #D4AF37), and utilities outrank
+   @layer components, so this rule must live outside the layer to win.
+   New code should use `.cx-script` instead of `text-gold`. */
+.cx .text-gold {
+  color: var(--cx-script);
+}

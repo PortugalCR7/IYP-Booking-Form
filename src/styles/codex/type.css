@@ -1,0 +1,125 @@
+/* Codex type roles. Each class is a complete role: family, size, case, color.
+   Display     condensed Didone caps     .cx-display (--md, --sm, --stack)
+   Script      engraved second voice     .cx-script, or gold spans inside display
+   Wide        spaced caps for labels    .cx-wide, .cx-eyebrow
+   Micro       poster corner caps        .cx-micro
+   Body        Garamond reading text     .cx-body, .cx-lead (italic), .cx-note */
+@layer components {
+
+.cx-display {
+  font-family: var(--cx-font-display);
+  font-variation-settings: "opsz" 40;
+  font-weight: 640;
+  text-transform: uppercase;
+  letter-spacing: -0.012em;
+  line-height: 0.9;
+  /* a soft paper halo keeps the letters clear where they cross the etchings */
+  text-shadow: 0 0 0.35em var(--cx-halo), 0 0 0.08em var(--cx-halo);
+  font-size: var(--cx-size-display);
+  text-wrap: balance;
+}
+
+.cx-display--md {
+  font-size: var(--cx-size-display-md);
+  line-height: 0.92;
+}
+
+.cx-display--sm {
+  font-size: var(--cx-size-display-sm);
+  line-height: 0.96;
+  letter-spacing: -0.008em;
+}
+
+/* Small screens: lower optical size = sturdier hairlines */
+@media (max-width: 767px) {
+  .cx-display {
+    font-variation-settings: "opsz" 18;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+}
+
+.cx-display .text-gold,
+.cx-display .cx-script,
+.cx-script {
+  font-family: var(--cx-font-script);
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--cx-script);
+  /* thicken the hairline script so it reads on parchment */
+  -webkit-text-stroke: 0.025em currentColor;
+  paint-order: stroke fill;
+}
+
+/* Inline accent inside a headline: a touch larger than the caps around it */
+.cx-display .text-gold,
+.cx-display .cx-script {
+  font-size: 1.12em;
+  line-height: 0.8;
+  padding-inline: 0.06em;
+  text-shadow: none;
+}
+
+/* Stacked: the script line sits on its own line below the caps */
+.cx-display--stack .text-gold,
+.cx-display--stack .cx-script {
+  display: block;
+  font-size: 0.86em;
+  line-height: 1.1;
+  margin-top: 0.08em;
+}
+
+.cx-wide {
+  font-family: var(--cx-font-wide);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.cx-eyebrow {
+  font-family: var(--cx-font-wide);
+  font-size: var(--cx-size-floor);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--cx-gold);
+}
+
+.cx-micro {
+  font-family: var(--cx-font-body);
+  font-size: var(--cx-size-floor);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  line-height: 1.7;
+  color: var(--cx-ink-2);
+}
+
+.cx-lead {
+  font-family: var(--cx-font-body);
+  font-style: italic;
+  font-size: var(--cx-size-lead);
+  line-height: 1.45;
+  color: var(--cx-ink-2);
+  text-wrap: pretty;
+}
+
+.cx-body {
+  font-size: var(--cx-size-body);
+  line-height: 1.65;
+  color: var(--cx-ink-2);
+  text-wrap: pretty;
+}
+
+/* The fact under a CTA: sentence-case italic, at most two lines */
+.cx-note {
+  font-family: var(--cx-font-body);
+  font-style: italic;
+  font-size: var(--cx-size-note);
+  line-height: 1.4;
+  color: var(--cx-sepia);
+  text-wrap: balance;
+}
+
+}

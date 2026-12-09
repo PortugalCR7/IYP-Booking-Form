@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
+  EXIT_UI_COPY,
   QUESTIONS,
+  UI_COPY,
   type ApplicationStatus,
   type CallPlatform,
   type QuestionId,
@@ -9,14 +11,13 @@ import {
 import { CalendarScreen } from './components/CalendarScreen.tsx';
 import { ContactQuestion } from './components/ContactQuestion.tsx';
 import { ExitScreen } from './components/ExitScreen.tsx';
+import { FormHeader } from './components/FormHeader.tsx';
 import { IntroScreen } from './components/IntroScreen.tsx';
-import { LivingBackdrop, type BackdropMode } from './components/LivingBackdrop.tsx';
 import { MultiSelectQuestion } from './components/MultiSelectQuestion.tsx';
-import { ProgressHeader, TopProgressHairline } from './components/ProgressHeader.tsx';
 import { SingleSelectQuestion } from './components/SingleSelectQuestion.tsx';
-import { StepShell } from './components/StepShell.tsx';
 import { TextareaQuestion } from './components/TextareaQuestion.tsx';
-import { ThresholdArches } from './components/ThresholdArches.tsx';
+import { stepVariants, thresholdVariants } from './lib/motion.ts';
+import { useCodexTheme } from './lib/theme.ts';
 import { submitApplicationWithRetry } from './lib/api.ts';
 import {
   buildApplicationPayload,
@@ -105,22 +106,11 @@ function bootstrapState(): InitialBootstrap {
   };
 }
 
-function getStepIndex(screen: ScreenState): number {
-  if (screen.type === 'intro') return 0;
-  if (screen.type === 'question') {
-    return getQuestionById(screen.questionId).stepNumber;
-  }
-  if (screen.type === 'exit') return 10;
-  return 11;
-}
-
 function getStepKey(screen: ScreenState): string {
   if (screen.type === 'question') return `question-${screen.questionId}`;
   if (screen.type === 'exit') return `exit-${screen.exitKey}`;
   return screen.type;
 }
-
-const EASE_EDITORIAL = [0.16, 1, 0.3, 1] as const;
 
 export default function App() {
   const [initial] = useState<InitialBootstrap>(bootstrapState);
@@ -132,9 +122,7 @@ export default function App() {
   const [honeypotWebsite, setHoneypotWebsite] = useState<string>('');
   const [hasNavigated, setHasNavigated] = useState<boolean>(false);
 
-  // Portal doorway transition when stepping from Q9 into Calendar
-  const [portalState, setPortalState] = useState<'idle' | 'entering' | 'opening'>('idle');
-  const portalTimersRef = useRef<Array<ReturnType<typeof setTimeout>>>([]);
+  const [theme, toggleTheme] = useCodexTheme();
 
   // Final save status for CalendarScreen retry banner
   const [finalSaveError, setFinalSaveError] = useState<boolean>(false);
@@ -149,9 +137,6 @@ export default function App() {
       const cleanUrl = `${window.location.pathname}${window.location.search}`;
       window.history.replaceState(null, '', cleanUrl);
     }
-    return () => {
-      for (const t of portalTimersRef.current) clearTimeout(t);
-    };
   }, []);
 
   // Persist progress to localStorage (clear on calendar or crisis; never persist crisis)
@@ -251,30 +236,10 @@ export default function App() {
         dispatchSubmission(transition.submitStatus, updatedAnswers);
       }
 
-      // Stepping through the returning Threshold arches when entering Calendar
-      if (transition.nextScreen.type === 'calendar' && !prefersReducedMotion) {
-        for (const t of portalTimersRef.current) clearTimeout(t);
-        portalTimersRef.current = [];
-        setPortalState('entering');
-
-        const openTimer = setTimeout(() => {
-          setPortalState('opening');
-          setScreen(transition.nextScreen);
-          scrollToTop();
-        }, 280);
-
-        const doneTimer = setTimeout(() => {
-          setPortalState('idle');
-        }, 780);
-
-        portalTimersRef.current = [openTimer, doneTimer];
-        return;
-      }
-
       setScreen(transition.nextScreen);
       scrollToTop();
     },
-    [dispatchSubmission, prefersReducedMotion, scrollToTop]
+    [dispatchSubmission, scrollToTop]
   );
 
   const handleSingleSelectChange = useCallback((questionId: QuestionId, val: string) => {
@@ -300,210 +265,140 @@ export default function App() {
   );
 
   const stepKey = getStepKey(screen);
-  const stepIndex = getStepIndex(screen);
   const currentQuestion = screen.type === 'question' ? getQuestionById(screen.questionId) : null;
   const isCrisisExit = screen.type === 'exit' && screen.exitKey === 'crisis';
-
-  const backdropMode: BackdropMode = isCrisisExit
-    ? 'still'
-    : screen.type === 'exit'
-      ? 'calm'
-      : 'ambient';
+  const reduced = Boolean(prefersReducedMotion);
+  // Crossing into the calendar gets the /discover "ember bloom"; the crisis exit stays still.
+  const variants =
+    screen.type === 'calendar' ? thresholdVariants(reduced) : stepVariants(reduced || isCrisisExit);
 
   return (
-    <>
-      <LivingBackdrop mode={backdropMode} />
+    <div className="bf" data-screen={screen.type}>
+      <FormHeader
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        stepNumber={currentQuestion?.stepNumber}
+        backLabel={screen.type === 'exit' ? EXIT_UI_COPY.goBackButton : UI_COPY.backButton}
+        onBack={screen.type === 'intro' ? undefined : handleBack}
+      />
 
-      {currentQuestion ? <TopProgressHairline stepNumber={currentQuestion.stepNumber} /> : null}
-
-      {/* Returning Threshold doorway portal overlay between Q9 and Calendar */}
-      <AnimatePresence>
-        {portalState !== 'idle' ? (
+      <main className="bf-main" data-screen={screen.type}>
+        <AnimatePresence mode="wait" initial={false}>
           <motion.div
-            aria-hidden="true"
-            className="fixed inset-0 z-50 pointer-events-none flex items-center justify-center overflow-hidden"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: portalState === 'opening' ? 0 : 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.36, ease: EASE_EDITORIAL }}
+            key={stepKey}
+            className="bf-stage"
+            variants={variants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
           >
-            <ThresholdArches
-              opening={portalState === 'opening'}
-              interactive={false}
-              className="w-[260px] h-[340px] sm:w-[360px] sm:h-[460px]"
-            />
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
+            {screen.type === 'intro' ? <IntroScreen onBegin={handleBegin} focusHeading={hasNavigated} /> : null}
 
-      <main className="min-h-[100dvh] w-full flex flex-col justify-start sm:justify-center px-4 py-8 sm:py-14 overflow-x-clip">
-        {screen.type === 'intro' ? (
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key="intro-hero"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.34, ease: EASE_EDITORIAL }}
-              className="w-full"
-            >
-              <IntroScreen onBegin={handleBegin} focusHeading={hasNavigated} />
-            </motion.div>
-          </AnimatePresence>
-        ) : screen.type === 'calendar' ? (
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key="calendar"
-              initial={
-                prefersReducedMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, scale: 0.96, y: 16 }
-              }
-              animate={
-                prefersReducedMotion
-                  ? { opacity: 1 }
-                  : { opacity: 1, scale: 1, y: 0 }
-              }
-              exit={
-                prefersReducedMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, scale: 0.96, filter: 'blur(8px)' }
-              }
-              transition={
-                prefersReducedMotion
-                  ? { duration: 0.25, ease: 'linear' }
-                  : { duration: 0.46, ease: EASE_EDITORIAL }
-              }
-              className="w-full"
-            >
-              <CalendarScreen
-                firstName={answers.first_name}
-                email={answers.email}
-                callPlatform={answers.call_platform}
-                saveError={finalSaveError}
-                retrying={retryingSave}
-                onRetrySave={handleRetryFinalSave}
-                onBack={handleBack}
-                bookingPageUrl={runtimeConfig.bookingPageUrl}
-                bookingEmbedUrl={runtimeConfig.bookingEmbedUrl}
-                contactEmail={runtimeConfig.contactEmail}
-                configLoaded={runtimeConfig.loaded}
-              />
-            </motion.div>
-          </AnimatePresence>
-        ) : (
-          <StepShell
-            stepKey={stepKey}
-            stepIndex={stepIndex}
-            showGhosts={screen.type === 'question'}
-            calmBorder={screen.type === 'exit'}
-            isCrisis={isCrisisExit}
-            stepNumber={currentQuestion?.stepNumber}
-          >
+            {screen.type === 'calendar' ? (
+              <>
+                {reduced ? null : (
+                  <motion.div
+                    className="bf-bloom"
+                    aria-hidden="true"
+                    initial={{ opacity: 0, scale: 0.4 }}
+                    animate={{ opacity: [0, 1, 0.6], scale: [0.4, 1.1, 1] }}
+                    transition={{ duration: 0.9, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                  />
+                )}
+                <CalendarScreen
+                  firstName={answers.first_name}
+                  email={answers.email}
+                  callPlatform={answers.call_platform}
+                  saveError={finalSaveError}
+                  retrying={retryingSave}
+                  onRetrySave={handleRetryFinalSave}
+                  bookingPageUrl={runtimeConfig.bookingPageUrl}
+                  bookingEmbedUrl={runtimeConfig.bookingEmbedUrl}
+                  contactEmail={runtimeConfig.contactEmail}
+                  configLoaded={runtimeConfig.loaded}
+                />
+              </>
+            ) : null}
+
             {screen.type === 'exit' ? (
               <ExitScreen
                 exitKey={screen.exitKey}
                 firstName={answers.first_name}
-                onGoBack={handleBack}
                 stayConnectedUrl={runtimeConfig.stayConnectedUrl}
               />
             ) : null}
 
-            {currentQuestion ? (
-              <>
-                <ProgressHeader
-                  stepNumber={currentQuestion.stepNumber}
-                  counterNote={currentQuestion.counterNote}
-                  onBack={handleBack}
-                />
-
-                {currentQuestion.kind === 'multi' ? (
-                  <MultiSelectQuestion
-                    key={currentQuestion.id}
-                    question={currentQuestion}
-                    selectedValues={
-                      currentQuestion.id === 'current_season'
-                        ? answers.current_season
-                        : answers.tried
-                    }
-                    otherValue={
-                      currentQuestion.id === 'current_season'
-                        ? answers.current_season_other
-                        : answers.tried_other
-                    }
-                    onChangeSelection={(nextValues, nextOther) => {
-                      setAnswers((prev) =>
-                        currentQuestion.id === 'current_season'
-                          ? {
-                              ...prev,
-                              current_season: nextValues,
-                              current_season_other: nextOther,
-                            }
-                          : { ...prev, tried: nextValues, tried_other: nextOther }
-                      );
-                    }}
-                    onChangeOther={(nextOther) => {
-                      setAnswers((prev) =>
-                        currentQuestion.id === 'current_season'
-                          ? { ...prev, current_season_other: nextOther }
-                          : { ...prev, tried_other: nextOther }
-                      );
-                    }}
-                    onContinue={() => handleAdvanceFromQuestion(currentQuestion.id, answers)}
-                  />
-                ) : null}
-
-                {currentQuestion.kind === 'single' ? (
-                  <SingleSelectQuestion
-                    key={currentQuestion.id}
-                    question={currentQuestion}
-                    value={String(answers[currentQuestion.id as keyof ApplicationAnswers] ?? '')}
-                    onSelect={(val) => handleSingleSelectChange(currentQuestion.id, val)}
-                    onAdvance={(val) => handleSingleSelectAdvance(currentQuestion.id, val)}
-                  />
-                ) : null}
-
-                {currentQuestion.kind === 'contact' ? (
-                  <ContactQuestion
-                    key={currentQuestion.id}
-                    question={currentQuestion}
-                    firstName={answers.first_name}
-                    email={answers.email}
-                    callPlatform={answers.call_platform}
-                    whatsapp={answers.whatsapp}
-                    marketingConsent={answers.marketing_consent}
-                    honeypotWebsite={honeypotWebsite}
-                    onChangeFirstName={(val) =>
-                      setAnswers((prev) => ({ ...prev, first_name: val }))
-                    }
-                    onChangeEmail={(val) => setAnswers((prev) => ({ ...prev, email: val }))}
-                    onChangeCallPlatform={(val: CallPlatform) =>
-                      setAnswers((prev) => ({ ...prev, call_platform: val }))
-                    }
-                    onChangeWhatsapp={(val) => setAnswers((prev) => ({ ...prev, whatsapp: val }))}
-                    onChangeMarketingConsent={(val) =>
-                      setAnswers((prev) => ({ ...prev, marketing_consent: val }))
-                    }
-                    onChangeHoneypotWebsite={setHoneypotWebsite}
-                    onContinue={() => handleAdvanceFromQuestion('contact', answers)}
-                    privacyUrl={runtimeConfig.privacyUrl}
-                  />
-                ) : null}
-
-                {currentQuestion.kind === 'textarea' ? (
-                  <TextareaQuestion
-                    key={currentQuestion.id}
-                    question={currentQuestion}
-                    value={answers.anything_else}
-                    onChange={(val) => setAnswers((prev) => ({ ...prev, anything_else: val }))}
-                    onSubmit={() => handleAdvanceFromQuestion('anything_else', answers)}
-                  />
-                ) : null}
-              </>
+            {currentQuestion?.kind === 'multi' ? (
+              <MultiSelectQuestion
+                key={currentQuestion.id}
+                question={currentQuestion}
+                selectedValues={
+                  currentQuestion.id === 'current_season' ? answers.current_season : answers.tried
+                }
+                otherValue={
+                  currentQuestion.id === 'current_season' ? answers.current_season_other : answers.tried_other
+                }
+                onChangeSelection={(nextValues, nextOther) => {
+                  setAnswers((prev) =>
+                    currentQuestion.id === 'current_season'
+                      ? { ...prev, current_season: nextValues, current_season_other: nextOther }
+                      : { ...prev, tried: nextValues, tried_other: nextOther }
+                  );
+                }}
+                onChangeOther={(nextOther) => {
+                  setAnswers((prev) =>
+                    currentQuestion.id === 'current_season'
+                      ? { ...prev, current_season_other: nextOther }
+                      : { ...prev, tried_other: nextOther }
+                  );
+                }}
+                onContinue={() => handleAdvanceFromQuestion(currentQuestion.id, answers)}
+              />
             ) : null}
-          </StepShell>
-        )}
+
+            {currentQuestion?.kind === 'single' ? (
+              <SingleSelectQuestion
+                key={currentQuestion.id}
+                question={currentQuestion}
+                value={String(answers[currentQuestion.id as keyof ApplicationAnswers] ?? '')}
+                onSelect={(val) => handleSingleSelectChange(currentQuestion.id, val)}
+                onAdvance={(val) => handleSingleSelectAdvance(currentQuestion.id, val)}
+              />
+            ) : null}
+
+            {currentQuestion?.kind === 'contact' ? (
+              <ContactQuestion
+                key={currentQuestion.id}
+                question={currentQuestion}
+                firstName={answers.first_name}
+                email={answers.email}
+                callPlatform={answers.call_platform}
+                whatsapp={answers.whatsapp}
+                marketingConsent={answers.marketing_consent}
+                honeypotWebsite={honeypotWebsite}
+                onChangeFirstName={(val) => setAnswers((prev) => ({ ...prev, first_name: val }))}
+                onChangeEmail={(val) => setAnswers((prev) => ({ ...prev, email: val }))}
+                onChangeCallPlatform={(val: CallPlatform) => setAnswers((prev) => ({ ...prev, call_platform: val }))}
+                onChangeWhatsapp={(val) => setAnswers((prev) => ({ ...prev, whatsapp: val }))}
+                onChangeMarketingConsent={(val) => setAnswers((prev) => ({ ...prev, marketing_consent: val }))}
+                onChangeHoneypotWebsite={setHoneypotWebsite}
+                onContinue={() => handleAdvanceFromQuestion('contact', answers)}
+                privacyUrl={runtimeConfig.privacyUrl}
+              />
+            ) : null}
+
+            {currentQuestion?.kind === 'textarea' ? (
+              <TextareaQuestion
+                key={currentQuestion.id}
+                question={currentQuestion}
+                value={answers.anything_else}
+                onChange={(val) => setAnswers((prev) => ({ ...prev, anything_else: val }))}
+                onSubmit={() => handleAdvanceFromQuestion('anything_else', answers)}
+              />
+            ) : null}
+          </motion.div>
+        </AnimatePresence>
       </main>
-    </>
+    </div>
   );
 }

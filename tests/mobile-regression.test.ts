@@ -8,7 +8,8 @@ import {
   INTRO_CONFIG,
   QUESTIONS,
 } from '../src/config/applicationConfig.ts';
-import { formatStepCounter } from '../src/components/ProgressHeader.tsx';
+import { formatStepCounter } from '../src/components/FormHeader.tsx';
+import { THEME_STORAGE_KEY } from '../src/lib/theme.ts';
 
 const ROOT = path.resolve(process.cwd());
 
@@ -23,13 +24,11 @@ function readFile(relPath: string): string {
   return fs.readFileSync(path.join(ROOT, relPath), 'utf8');
 }
 
-test('Celestial Codex skin (IYP v2 tokens), paper grain, contrast, focus, and reduced-motion rules', () => {
+test('v2 family: Celestial Codex tokens, shared fonts, gold focus, contrast and reduced-motion rules', () => {
   const indexHtml = readFile('index.html');
   const mainTsx = readFile('src/main.tsx');
   const indexCss = readFile('src/index.css');
   const codexTokens = readFile('src/styles/codex/tokens.css');
-  const backdrop = readFile('src/components/LivingBackdrop.tsx');
-  const arches = readFile('src/components/ThresholdArches.tsx');
 
   // Fonts come from the shared Codex CSS, never from index.html; no legacy gold or Playfair
   assert.doesNotMatch(indexHtml, /fonts\.googleapis\.com/i);
@@ -39,117 +38,85 @@ test('Celestial Codex skin (IYP v2 tokens), paper grain, contrast, focus, and re
   assert.match(indexHtml, /<body class="cx /);
   assert.match(mainTsx, /import '\.\/styles\/codex\/index\.css';\s*import '\.\/index\.css';/);
 
-  // Codex tokens (vendored from v2) drive the form's aliases
+  // Codex tokens (vendored from v2), both themes
   assert.match(codexTokens, /--cx-paper:\s*#e8e1d3/);
   assert.match(codexTokens, /--cx-ink:\s*#1b1713/);
   assert.match(codexTokens, /--cx-gold:\s*#6e5018/);
-  assert.match(indexCss, /--canvas-top:\s*var\(--cx-paper\)/);
-  assert.match(indexCss, /--ink-heading:\s*var\(--cx-ink\)/);
-  assert.match(indexCss, /--line:\s*var\(--cx-rule-strong\)/);
-  assert.match(indexCss, /--form-error:\s*#8a2f1c/);
-  assert.match(indexCss, /font-family:\s*var\(--cx-font-display\)/);
-  assert.match(indexCss, /font-family:\s*var\(--cx-font-wide\)/);
-  assert.match(indexCss, /--option-radius:\s*0px/);
-  assert.match(indexCss, /backdrop-filter:\s*blur\(18px\)/);
-  assert.doesNotMatch(indexCss, /#0b0b0c|Helvetica/);
+  assert.match(codexTokens, /\.cx\[data-cx-theme="night"\]/);
 
-  // Gold focus ring, prefers-contrast, prefers-reduced-motion, tab-hidden pause, no horizontal scroll
+  // Form layer: same error colour as /discover, gold focus ring, preferences, no horizontal scroll
+  assert.match(indexCss, /--bf-error:\s*#8a2f1c/);
   assert.match(indexCss, /--focus-ring:\s*var\(--cx-gold\)/);
   assert.match(indexCss, /outline:\s*2px solid var\(--focus-ring\)/);
   assert.match(indexCss, /outline-offset:\s*3px/);
   assert.match(indexCss, /@media \(prefers-contrast: more\)/);
   assert.match(indexCss, /@media \(prefers-reduced-motion: reduce\)/);
-  assert.match(indexCss, /html\.tab-hidden/);
   assert.match(indexCss, /overflow-x:\s*clip/);
-
-  // Living backdrop: 80px blurred orbs, static SVG feTurbulence grain, 120px pointer travel, visibilitychange pause
-  assert.match(backdrop, /feTurbulence/);
-  assert.match(backdrop, /mix-blend-multiply/);
-  assert.match(backdrop, /blur\(80px\)/);
-  assert.match(backdrop, /MAX_TRAVEL_PX\s*=\s*120/);
-  assert.match(backdrop, /visibilitychange/);
-  assert.match(backdrop, /aria-hidden="true"/);
-
-  // Sculptural nested arches: 5 layers, 14px max parallax, 12s breathing
-  assert.match(arches, /MAX_PARALLAX_PX\s*=\s*14/);
-  assert.match(arches, /arch-breathe/);
-  assert.match(arches, /aria-hidden="true"/);
+  assert.match(indexCss, /min-height:\s*var\(--cx-control-h\)/);
+  assert.doesNotMatch(indexCss, /#0b0b0c|Helvetica|border-radius:\s*(?!0|50%)[1-9]/);
 });
 
-test('Layouts at 360px, 768px, and 1440px: no horizontal overflow, giant numeral, tilted ghost panels, tactile cards, floating inputs, and calendar panel', () => {
+test('Layouts share the /discover structure: header ticks, theme toggle, plates, cx buttons, no cards', () => {
   const filesToCheck = [
     'src/App.tsx',
+    'src/components/FormHeader.tsx',
     'src/components/IntroScreen.tsx',
-    'src/components/StepShell.tsx',
-    'src/components/ProgressHeader.tsx',
-    'src/components/EditorialHeading.tsx',
+    'src/components/QuestionHeading.tsx',
     'src/components/SingleSelectQuestion.tsx',
     'src/components/MultiSelectQuestion.tsx',
     'src/components/ContactQuestion.tsx',
     'src/components/TextareaQuestion.tsx',
     'src/components/ExitScreen.tsx',
     'src/components/CalendarScreen.tsx',
-    'src/components/MagneticButton.tsx',
-    'src/components/AnimatedCheck.tsx',
+    'src/components/Art.tsx',
+    'src/lib/motion.ts',
   ];
-
   const contents = Object.fromEntries(filesToCheck.map((f) => [f, readFile(f)]));
 
   for (const bp of VIEWPORT_BREAKPOINTS) {
     const innerWidth = Math.min(bp.width - 32, 640);
-    assert.ok(
-      innerWidth >= 328,
-      `${bp.name} (${bp.width}px) must fit cleanly with 16px outer padding and no horizontal scroll`
-    );
+    assert.ok(innerWidth >= 328, `${bp.name} (${bp.width}px) must fit with 16px gutters and no horizontal scroll`);
   }
 
-  // Intro hero + magnetic Begin
-  assert.match(contents['src/components/IntroScreen.tsx'], /ThresholdArches/);
-  assert.match(contents['src/components/IntroScreen.tsx'], /MagneticButton/);
-  assert.match(contents['src/components/MagneticButton.tsx'], /maxPull\s*=\s*8/);
-
-  // StepShell: 40vw ghosted numeral, ±2deg tilted ghost panels, 420ms 3D step transitions
-  assert.match(contents['src/components/StepShell.tsx'], /min\(40vw,\s*310px\)/);
-  assert.match(contents['src/components/StepShell.tsx'], /rotate:\s*-2/);
-  assert.match(contents['src/components/StepShell.tsx'], /rotate:\s*2/);
-  assert.match(contents['src/components/StepShell.tsx'], /duration:\s*0\.42/);
-  assert.match(contents['src/components/StepShell.tsx'], /scale:\s*0\.96/);
-  assert.match(contents['src/components/StepShell.tsx'], /blur\(8px\)/);
-
-  // Word-by-word heading reveal
-  assert.match(contents['src/components/EditorialHeading.tsx'], /0\.04/);
-  assert.match(contents['src/components/EditorialHeading.tsx'], /y:\s*16/);
-  assert.match(contents['src/components/EditorialHeading.tsx'], /blur\(6px\)/);
-
-  // Top progress hairline + 03 / 09 tabular formatting
+  // Header: one tick per question, 03 / 09 counter, the shared theme key
   assert.equal(formatStepCounter(3, 9), '03 / 09');
-  assert.match(contents['src/components/ProgressHeader.tsx'], /TopProgressHairline/);
+  assert.equal(THEME_STORAGE_KEY, 'iyp-v2-theme');
+  assert.match(contents['src/components/FormHeader.tsx'], /bf-tick/);
+  assert.match(contents['src/components/FormHeader.tsx'], /role="progressbar"/);
+  assert.match(contents['src/components/FormHeader.tsx'], /Switch to ink night/);
 
-  // Tactile cards with tap ripple & self-drawing checkmark
-  assert.match(contents['src/components/SingleSelectQuestion.tsx'], /tap-ripple/);
-  assert.match(contents['src/components/SingleSelectQuestion.tsx'], /AnimatedCheck/);
-  assert.match(contents['src/components/MultiSelectQuestion.tsx'], /tap-ripple/);
-  assert.match(contents['src/components/MultiSelectQuestion.tsx'], /AnimatedCheck/);
+  // Intro: threshold etching + star sky + script accent, like the quiz welcome
+  assert.match(contents['src/components/IntroScreen.tsx'], /name="threshold"/);
+  assert.match(contents['src/components/IntroScreen.tsx'], /<Sky \/>/);
+  assert.match(contents['src/components/IntroScreen.tsx'], /cx-script/);
+  for (const plate of ['threshold', 'call', 'guide']) {
+    assert.ok(fs.existsSync(path.join(ROOT, `public/images/${plate}.webp`)), `${plate} etching ships with the app`);
+  }
 
-  // Contact floating-label borderless 56px inputs & final button shimmer
-  assert.match(contents['src/components/ContactQuestion.tsx'], /floating-field/);
-  assert.match(contents['src/components/ContactQuestion.tsx'], /floating-underline/);
-  assert.match(contents['src/components/TextareaQuestion.tsx'], /btn-shimmer-layer/);
+  // Steps use the quiz's motion (12px in, 8px out, 400/300ms) and the bloom into the calendar
+  assert.match(contents['src/lib/motion.ts'], /y:\s*12/);
+  assert.match(contents['src/lib/motion.ts'], /y:\s*-8/);
+  assert.match(contents['src/App.tsx'], /thresholdVariants/);
+  assert.match(contents['src/App.tsx'], /bf-bloom/);
+  assert.match(contents['src/App.tsx'], /stepVariants\(reduced \|\| isCrisisExit\)/);
 
-  // Exit & Crisis calm/still modes without ghost stack or numerals
-  assert.match(contents['src/App.tsx'], /showGhosts=\{screen\.type === 'question'\}/);
-  assert.match(contents['src/App.tsx'], /isCrisis=\{isCrisisExit\}/);
-  assert.match(contents['src/App.tsx'], /'still'/);
-  assert.match(contents['src/App.tsx'], /'calm'/);
+  // Every action is a Codex button; option rows carry the diamond/square marker
+  for (const f of ['SingleSelectQuestion', 'MultiSelectQuestion', 'ContactQuestion']) {
+    assert.match(contents[`src/components/${f}.tsx`], /OptionMark/);
+  }
+  for (const f of ['MultiSelectQuestion', 'ContactQuestion', 'TextareaQuestion', 'IntroScreen']) {
+    assert.match(contents[`src/components/${f}.tsx`], /cx-btn cx-btn--primary/);
+  }
 
-  // Calendar white 20px-padded panel (p-5) + slim header row with Open in a new tab
-  assert.match(contents['src/components/CalendarScreen.tsx'], /calendar-panel w-full p-5/);
+  // Crisis exit: no art, still transition; calendar keeps "Open in a new tab" and the skeleton
+  assert.match(contents['src/components/ExitScreen.tsx'], /config\.isCrisis \? null : <Plate/);
   assert.match(contents['src/components/CalendarScreen.tsx'], /Open in a new tab/);
-  assert.match(contents['src/components/CalendarScreen.tsx'], /skeleton-shimmer/);
+  assert.match(contents['src/components/CalendarScreen.tsx'], /bf-skeleton/);
 
-  // No legacy #d4af37 gold and no ad-hoc red utilities (colours come from Codex tokens)
+  // No legacy gold, glass panels or ad-hoc red utilities
   for (const [file, text] of Object.entries(contents)) {
-    assert.doesNotMatch(text, /#d4af37/i, `${file} must not contain gold`);
+    assert.doesNotMatch(text, /#d4af37/i, `${file} must not contain legacy gold`);
+    assert.doesNotMatch(text, /glass-panel|ghost-sheet|tap-ripple/, `${file} must not use the old card skin`);
     assert.doesNotMatch(text, /text-red-|border-red-|bg-red-/, `${file} must use Codex tokens for colour`);
   }
 });

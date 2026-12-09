@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
-import { useReducedMotion } from 'motion/react';
+import { useState } from 'react';
 import {
   PRIVACY_URL,
   UI_COPY,
@@ -12,8 +11,8 @@ import {
   validateFirstName,
   validateWhatsApp,
 } from '../lib/validation.ts';
-import { AnimatedCheck } from './AnimatedCheck.tsx';
-import { EditorialHeading } from './EditorialHeading.tsx';
+import { Arrow } from './Art.tsx';
+import { OptionMark, QuestionHeading } from './QuestionHeading.tsx';
 
 interface ContactQuestionProps {
   question: ContactQuestionConfig;
@@ -33,13 +32,6 @@ interface ContactQuestionProps {
   privacyUrl?: string;
 }
 
-interface RippleState {
-  optionValue: string;
-  x: number;
-  y: number;
-  id: number;
-}
-
 export function ContactQuestion({
   question,
   firstName,
@@ -57,18 +49,11 @@ export function ContactQuestion({
   onContinue,
   privacyUrl,
 }: ContactQuestionProps) {
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  const prefersReducedMotion = useReducedMotion();
-  const [ripple, setRipple] = useState<RippleState | null>(null);
   const [touched, setTouched] = useState({
     firstName: false,
     email: false,
     whatsapp: false,
   });
-
-  useEffect(() => {
-    headingRef.current?.focus();
-  }, [question.id]);
 
   const firstNameCheck = validateFirstName(firstName);
   const emailValid = validateEmail(email);
@@ -112,102 +97,75 @@ export function ContactQuestion({
   };
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="pt-4">
-      <EditorialHeading
-        headingRef={headingRef}
+    <form onSubmit={handleSubmit} noValidate className="bf-question">
+      <QuestionHeading
+        focusKey={question.id}
+        stepNumber={question.stepNumber}
+        eyebrow={question.counterNote}
         text={question.heading}
-        className="editorial-heading mb-8"
+        sub={question.sub}
+        helper={question.helper}
       />
 
-      <div className="flex flex-col gap-7">
-        {/* First Name (borderless floating label + thick animated bottom line) */}
-        <div>
-          <div className="floating-field" data-raised={firstName.length > 0 ? 'true' : 'false'}>
-            <input
-              id="first_name"
-              name="first_name"
-              type="text"
-              autoComplete="given-name"
-              maxLength={question.fields.firstNameMaxLength}
-              required
-              value={firstName}
-              onChange={(e) =>
-                onChangeFirstName(e.target.value.slice(0, question.fields.firstNameMaxLength))
-              }
-              onBlur={() => setTouched((prev) => ({ ...prev, firstName: true }))}
-              aria-invalid={Boolean(firstNameError)}
-              aria-describedby={firstNameError ? 'first_name-error' : undefined}
-              className="floating-input"
-            />
-            <label htmlFor="first_name" className="floating-label">
-              {question.fields.firstNameLabel}
-            </label>
-            <span aria-hidden="true" className="floating-underline" />
-          </div>
+      <div className="bf-form">
+        <div className="bf-field">
+          <label htmlFor="first_name" className="bf-label">
+            {question.fields.firstNameLabel}
+          </label>
+          <input
+            id="first_name"
+            name="first_name"
+            type="text"
+            autoComplete="given-name"
+            maxLength={question.fields.firstNameMaxLength}
+            required
+            value={firstName}
+            onChange={(e) => onChangeFirstName(e.target.value.slice(0, question.fields.firstNameMaxLength))}
+            onBlur={() => setTouched((prev) => ({ ...prev, firstName: true }))}
+            aria-invalid={Boolean(firstNameError)}
+            aria-describedby={firstNameError ? 'first_name-error' : undefined}
+            className="bf-input"
+          />
           {firstNameError ? (
-            <p id="first_name-error" role="alert" className="mt-2 text-sm font-medium text-[var(--form-error)]">
+            <p id="first_name-error" role="alert" className="bf-error">
               {firstNameError}
             </p>
           ) : null}
         </div>
 
-        {/* Email */}
-        <div>
-          <div className="floating-field" data-raised={email.length > 0 ? 'true' : 'false'}>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              inputMode="email"
-              required
-              value={email}
-              onChange={(e) => onChangeEmail(e.target.value)}
-              onBlur={() => setTouched((prev) => ({ ...prev, email: true }))}
-              aria-invalid={Boolean(emailError)}
-              aria-describedby={emailError ? 'email-error' : undefined}
-              className="floating-input"
-            />
-            <label htmlFor="email" className="floating-label">
-              {question.fields.emailLabel}
-            </label>
-            <span aria-hidden="true" className="floating-underline" />
-          </div>
+        <div className="bf-field">
+          <label htmlFor="email" className="bf-label">
+            {question.fields.emailLabel}
+          </label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            inputMode="email"
+            required
+            value={email}
+            onChange={(e) => onChangeEmail(e.target.value)}
+            onBlur={() => setTouched((prev) => ({ ...prev, email: true }))}
+            aria-invalid={Boolean(emailError)}
+            aria-describedby={emailError ? 'email-error' : undefined}
+            className="bf-input"
+          />
           {emailError ? (
-            <p id="email-error" role="alert" className="mt-2 text-sm font-medium text-[var(--form-error)]">
+            <p id="email-error" role="alert" className="bf-error">
               {emailError}
             </p>
           ) : null}
         </div>
 
-        {/* Call Platform */}
-        <fieldset className="border-0 p-0 m-0 pt-1">
-          <legend className="block text-sm font-medium text-[var(--ink-heading)] mb-3">
-            {question.fields.callPlatformLabel}
-          </legend>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <fieldset className="bf-fieldset bf-field">
+          <legend className="bf-label">{question.fields.callPlatformLabel}</legend>
+          <div className="bf-options bf-options--row" data-compact="true">
             {question.fields.callPlatformOptions.map((option) => {
               const isSelected = callPlatform === option.value;
               const inputId = `call_platform-${option.value}`;
-              const activeRipple =
-                ripple && ripple.optionValue === option.value ? ripple : null;
               return (
-                <label
-                  key={option.value}
-                  htmlFor={inputId}
-                  data-selected={isSelected ? 'true' : 'false'}
-                  onPointerDown={(e) => {
-                    if (prefersReducedMotion) return;
-                    const rect = e.currentTarget.getBoundingClientRect();
-                    setRipple({
-                      optionValue: option.value,
-                      x: e.clientX - rect.left,
-                      y: e.clientY - rect.top,
-                      id: Date.now(),
-                    });
-                  }}
-                  className="option-surface flex items-center justify-center gap-2 min-h-[52px] px-4 py-2.5 text-sm font-medium whitespace-nowrap cursor-pointer"
-                >
+                <label key={option.value} htmlFor={inputId} data-selected={isSelected} className="bf-option">
                   <input
                     id={inputId}
                     type="radio"
@@ -217,58 +175,43 @@ export function ContactQuestion({
                     onChange={() => onChangeCallPlatform(option.value)}
                     className="sr-only"
                   />
-                  {activeRipple ? (
-                    <span
-                      key={activeRipple.id}
-                      aria-hidden="true"
-                      className="tap-ripple"
-                      style={{ left: activeRipple.x, top: activeRipple.y }}
-                    />
-                  ) : null}
-                  {isSelected ? (
-                    <AnimatedCheck className="relative z-10 w-3.5 h-3.5 text-[var(--primary-fg)] shrink-0" />
-                  ) : null}
-                  <span className="relative z-10">{option.label}</span>
+                  <OptionMark selected={isSelected} />
+                  <span className="bf-option-text">
+                    <span className="bf-option-label">{option.label}</span>
+                  </span>
                 </label>
               );
             })}
           </div>
         </fieldset>
 
-        {/* WhatsApp */}
-        <div>
-          <div className="floating-field" data-raised={whatsapp.length > 0 ? 'true' : 'false'}>
-            <input
-              id="whatsapp"
-              name="whatsapp"
-              type="tel"
-              autoComplete="tel"
-              inputMode="tel"
-              required={whatsappRequired}
-              value={whatsapp}
-              onChange={(e) => onChangeWhatsapp(e.target.value.slice(0, 30))}
-              onBlur={() => setTouched((prev) => ({ ...prev, whatsapp: true }))}
-              aria-invalid={Boolean(whatsappError)}
-              aria-describedby={whatsappError ? 'whatsapp-error' : undefined}
-              className="floating-input"
-            />
-            <label htmlFor="whatsapp" className="floating-label">
-              {question.fields.whatsappLabel}
-            </label>
-            <span aria-hidden="true" className="floating-underline" />
-          </div>
+        <div className="bf-field">
+          <label htmlFor="whatsapp" className="bf-label">
+            {question.fields.whatsappLabel}
+          </label>
+          <input
+            id="whatsapp"
+            name="whatsapp"
+            type="tel"
+            autoComplete="tel"
+            inputMode="tel"
+            required={whatsappRequired}
+            value={whatsapp}
+            onChange={(e) => onChangeWhatsapp(e.target.value.slice(0, 30))}
+            onBlur={() => setTouched((prev) => ({ ...prev, whatsapp: true }))}
+            aria-invalid={Boolean(whatsappError)}
+            aria-describedby={whatsappError ? 'whatsapp-error' : undefined}
+            className="bf-input"
+          />
           {whatsappError ? (
-            <p id="whatsapp-error" role="alert" className="mt-2 text-sm font-medium text-[var(--form-error)]">
+            <p id="whatsapp-error" role="alert" className="bf-error">
               {whatsappError}
             </p>
           ) : null}
         </div>
 
         {/* Hidden honeypot field */}
-        <div
-          aria-hidden="true"
-          className="absolute -left-[9999px] top-auto w-px h-px overflow-hidden"
-        >
+        <div aria-hidden="true" className="bf-honeypot">
           <label htmlFor="website">Website</label>
           <input
             id="website"
@@ -281,60 +224,32 @@ export function ContactQuestion({
           />
         </div>
 
-        {/* Consent Line */}
-        <p className="text-[15px] leading-[1.58] text-[var(--ink-helper)]">
+        <p className="bf-consent">
           {question.fields.consentText}
           {showPrivacyLink ? (
             <>
               {' '}
-              <a
-                href={effectivePrivacyUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[var(--ink-heading)] underline underline-offset-4 hover:opacity-75 transition-opacity"
-              >
+              <a href={effectivePrivacyUrl} target="_blank" rel="noopener noreferrer" className="bf-inline-link">
                 {question.fields.privacyLinkLabel}
               </a>
             </>
           ) : null}
         </p>
 
-        {/* Marketing Consent Checkbox */}
-        <label
-          htmlFor="marketing_consent"
-          className="flex items-start gap-3 min-h-[52px] py-2 cursor-pointer rounded-none"
-        >
+        <label htmlFor="marketing_consent" className="bf-check-row">
           <input
             id="marketing_consent"
             name="marketing_consent"
             type="checkbox"
             checked={marketingConsent}
             onChange={(e) => onChangeMarketingConsent(e.target.checked)}
-            className="sr-only"
           />
-          <span
-            aria-hidden="true"
-            className={`mt-0.5 w-5 h-5 rounded-none border shrink-0 flex items-center justify-center transition-colors duration-200 ${
-              marketingConsent
-                ? 'border-[var(--ink-heading)] bg-[var(--ink-heading)] text-[var(--primary-fg)]'
-                : 'border-[var(--line)] bg-transparent'
-            }`}
-          >
-            {marketingConsent ? <AnimatedCheck className="w-3.5 h-3.5" /> : null}
-          </span>
-          <span className="text-[15px] text-[var(--ink-body)] leading-[1.45]">
-            {question.fields.marketingConsentLabel}
-          </span>
+          <span>{question.fields.marketingConsentLabel}</span>
         </label>
 
-        {/* Submit */}
-        <div className="pt-2">
-          <button
-            type="submit"
-            disabled={!isFormValid}
-            className="btn-primary w-full sm:w-auto px-9"
-          >
-            {question.buttonLabel ?? UI_COPY.continueButton}
+        <div className="bf-actions">
+          <button type="submit" disabled={!isFormValid} className="cx-btn cx-btn--primary bf-btn">
+            {question.buttonLabel ?? UI_COPY.continueButton} <Arrow />
           </button>
         </div>
       </div>

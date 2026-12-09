@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ExternalLink } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import {
   BOOKING_PAGE_URL,
   CALENDAR_CONFIG,
   CONTACT_EMAIL,
-  UI_COPY,
   type CallPlatform,
 } from '../config/applicationConfig.ts';
 import {
@@ -13,7 +12,7 @@ import {
   isSafeMailtoEmail,
   normalizeGoogleBookingEmbedUrl,
 } from '../lib/validation.ts';
-import { EditorialHeading } from './EditorialHeading.tsx';
+import { Plate } from './Art.tsx';
 
 interface CalendarScreenProps {
   firstName: string;
@@ -22,7 +21,6 @@ interface CalendarScreenProps {
   saveError: boolean;
   retrying: boolean;
   onRetrySave: () => void;
-  onBack: () => void;
   bookingPageUrl?: string;
   bookingEmbedUrl?: string;
   contactEmail?: string;
@@ -36,7 +34,6 @@ export function CalendarScreen({
   saveError,
   retrying,
   onRetrySave,
-  onBack,
   bookingPageUrl,
   bookingEmbedUrl,
   contactEmail,
@@ -56,7 +53,7 @@ export function CalendarScreen({
   const hasContactEmail = isSafeMailtoEmail(effectiveContactEmail);
 
   useEffect(() => {
-    headingRef.current?.focus();
+    headingRef.current?.focus({ preventScroll: true });
   }, []);
 
   useEffect(() => {
@@ -76,176 +73,89 @@ export function CalendarScreen({
   });
   const platformHint = CALENDAR_CONFIG.platformHints[callPlatform];
 
-  return (
-    <div className="w-full max-w-[640px] mx-auto">
-      <div className="glass-panel p-6 sm:p-12 mb-6">
-        <div className="pb-5 mb-2 border-b border-[var(--cx-rule)]">
-          <button type="button" onClick={onBack} className="btn-secondary-text -ml-1 -my-2">
-            <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>{UI_COPY.backButton}</span>
-          </button>
-        </div>
+  const skeleton = (cells: number) => (
+    <div aria-hidden="true" className="bf-skeleton">
+      <span className="bf-skeleton-bar" style={{ width: '12rem', height: 28 }} />
+      <span className="bf-skeleton-bar" style={{ width: '18rem', maxWidth: '100%', height: 16 }} />
+      <div className="bf-skeleton-grid">
+        {Array.from({ length: cells }).map((_, i) => (
+          <span key={i} className="bf-skeleton-bar" style={{ height: 40 }} />
+        ))}
+      </div>
+    </div>
+  );
 
+  return (
+    <section className="bf-calendar" aria-labelledby="bf-calendar-title">
+      <div className="bf-calendar-head">
+        <Plate name="call" className="bf-plate--small" />
         {saveError ? (
-          <div
-            role="alert"
-            className="mt-5 mb-2 flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 bg-[var(--cx-paper)] border border-[var(--cx-gold)] text-sm text-[var(--ink-heading)]"
-          >
-            <span className="font-medium">{CALENDAR_CONFIG.saveErrorMessage}</span>
-            <button
-              type="button"
-              disabled={retrying}
-              onClick={onRetrySave}
-              className="btn-primary !min-h-[44px] !h-[44px] !px-5 text-sm"
-            >
+          <div role="alert" className="bf-notice">
+            <span>{CALENDAR_CONFIG.saveErrorMessage}</span>
+            <button type="button" disabled={retrying} onClick={onRetrySave} className="cx-btn cx-btn--secondary bf-btn bf-btn--small">
               {CALENDAR_CONFIG.saveErrorRetry}
             </button>
           </div>
         ) : null}
-
-        <header className="pt-4">
-          <EditorialHeading
-            headingRef={headingRef}
-            text={title}
-            className="editorial-heading mb-5"
-          />
-
-          <p className="editorial-body mb-3">{CALENDAR_CONFIG.body}</p>
-          <p className="editorial-helper mb-2">{hint}</p>
-          <p className="text-[15px] font-medium text-[var(--ink-heading)] leading-[1.5]">{platformHint}</p>
-        </header>
+        <h1 id="bf-calendar-title" ref={headingRef} tabIndex={-1} data-screen-heading className="cx-display cx-display--sm bf-headline">
+          {title}
+        </h1>
+        <p className="cx-lead bf-lead">{CALENDAR_CONFIG.body}</p>
+        <p className="bf-muted">{hint}</p>
+        <p className="bf-platform">{platformHint}</p>
       </div>
 
-      {hasBookingUrl ? (
-        <>
-          <div className="calendar-panel w-full p-5">
-            {/* Slim header row inside the booking panel */}
-            <div className="flex items-center justify-between gap-4 pb-3.5 mb-4 border-b border-[var(--cx-rule)]">
-              <span className="editorial-micro text-[var(--ink-heading)]">
-                {CALENDAR_CONFIG.iframeTitle}
-              </span>
-              <a
-                href={effectiveBookingUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 min-h-[44px] text-[15px] font-medium text-[var(--ink-helper)] hover:text-[var(--ink-heading)] underline underline-offset-4 transition-colors whitespace-nowrap"
-              >
-                <span>Open in a new tab</span>
-                <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              </a>
-            </div>
-
-            <div className="relative w-full h-[900px] md:h-[700px] min-h-[900px] md:min-h-[700px] overflow-hidden bg-white">
-              {!iframeLoaded ? (
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 z-0 p-4 sm:p-6 flex flex-col gap-5 bg-white pointer-events-none"
-                >
-                  <div className="skeleton-bar h-7 w-48 rounded-none">
-                    <div className="skeleton-shimmer" />
-                  </div>
-                  <div className="skeleton-bar h-4 w-72 max-w-full rounded-none">
-                    <div className="skeleton-shimmer" />
-                  </div>
-                  <div className="grid grid-cols-7 gap-2 mt-2">
-                    {Array.from({ length: 28 }).map((_, i) => (
-                      <div key={i} className="skeleton-bar h-10 rounded-none">
-                        <div className="skeleton-shimmer" />
-                      </div>
-                    ))}
-                  </div>
-                  <div className="flex flex-col gap-3 mt-4">
-                    <div className="skeleton-bar h-12 w-full rounded-none">
-                      <div className="skeleton-shimmer" />
-                    </div>
-                    <div className="skeleton-bar h-12 w-full rounded-none">
-                      <div className="skeleton-shimmer" />
-                    </div>
-                    <div className="skeleton-bar h-12 w-full rounded-none">
-                      <div className="skeleton-shimmer" />
-                    </div>
-                  </div>
-                </div>
-              ) : null}
-
-              <iframe
-                key={effectiveEmbedUrl}
-                src={effectiveEmbedUrl}
-                title={CALENDAR_CONFIG.iframeTitle}
-                width="100%"
-                height="700"
-                loading="eager"
-                referrerPolicy="no-referrer-when-downgrade"
-                onLoad={() => setIframeLoaded(true)}
-                className="relative z-10 w-full h-[900px] md:h-[700px] min-h-[900px] md:min-h-[700px] border-0 block bg-transparent"
-              />
-            </div>
-          </div>
-
-          <div className="mt-6 px-2 flex flex-col gap-2 text-[15px]">
-            <a
-              href={effectiveBookingUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 min-h-[52px] font-medium text-[var(--ink-heading)] underline underline-offset-4 hover:opacity-75 transition-opacity w-fit"
-            >
-              <span>{CALENDAR_CONFIG.fallbackCalendarNotLoading}</span>
-              <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
+      <div className="bf-booking">
+        <div className="bf-booking-bar">
+          <span className="bf-label">{CALENDAR_CONFIG.iframeTitle}</span>
+          {hasBookingUrl ? (
+            <a href={effectiveBookingUrl} target="_blank" rel="noopener noreferrer" className="bf-link bf-link--small">
+              Open in a new tab <ExternalLink className="bf-icon" aria-hidden="true" />
             </a>
+          ) : null}
+        </div>
 
+        {hasBookingUrl ? (
+          <div className="bf-booking-frame">
+            {!iframeLoaded ? skeleton(28) : null}
+            <iframe
+              key={effectiveEmbedUrl}
+              src={effectiveEmbedUrl}
+              title={CALENDAR_CONFIG.iframeTitle}
+              width="100%"
+              height="700"
+              loading="eager"
+              referrerPolicy="no-referrer-when-downgrade"
+              onLoad={() => setIframeLoaded(true)}
+            />
+          </div>
+        ) : !configLoaded ? (
+          <div className="bf-booking-frame bf-booking-frame--short">{skeleton(21)}</div>
+        ) : (
+          <div className="bf-booking-empty">
+            <p className="cx-body">{CALENDAR_CONFIG.emptyBookingUrlNotice}</p>
             {hasContactEmail ? (
-              <a
-                href={`mailto:${effectiveContactEmail}`}
-                className="inline-flex items-center min-h-[52px] text-[var(--ink-body)] underline underline-offset-4 hover:text-[var(--ink-heading)] transition-colors w-fit"
-              >
+              <a href={`mailto:${effectiveContactEmail}`} className="bf-link">
                 {CALENDAR_CONFIG.fallbackNoTimeWorks}
               </a>
             ) : null}
+          </div>
+        )}
+      </div>
 
-            <p className="editorial-helper pt-1">{CALENDAR_CONFIG.closingNote}</p>
-          </div>
-        </>
-      ) : !configLoaded ? (
-        <div className="calendar-panel w-full p-5">
-          <div className="flex items-center justify-between gap-4 pb-3.5 mb-4 border-b border-[var(--cx-rule)]">
-            <span className="editorial-micro text-[var(--ink-heading)]">{CALENDAR_CONFIG.iframeTitle}</span>
-          </div>
-          <div
-            aria-hidden="true"
-            className="w-full h-[420px] p-4 flex flex-col gap-5 bg-white"
-          >
-            <div className="skeleton-bar h-7 w-48 rounded-none">
-              <div className="skeleton-shimmer" />
-            </div>
-            <div className="grid grid-cols-7 gap-2 mt-2">
-              {Array.from({ length: 21 }).map((_, i) => (
-                <div key={i} className="skeleton-bar h-10 rounded-none">
-                  <div className="skeleton-shimmer" />
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      ) : (
-        <div className="calendar-panel w-full p-5 sm:p-10">
-          <div className="flex items-center justify-between gap-4 pb-3.5 mb-5 border-b border-[var(--cx-rule)]">
-            <span className="editorial-micro text-[var(--ink-heading)]">{CALENDAR_CONFIG.iframeTitle}</span>
-          </div>
-
-          <p className="editorial-body">{CALENDAR_CONFIG.emptyBookingUrlNotice}</p>
-
+      {hasBookingUrl ? (
+        <div className="bf-calendar-foot">
+          <a href={effectiveBookingUrl} target="_blank" rel="noopener noreferrer" className="bf-link">
+            {CALENDAR_CONFIG.fallbackCalendarNotLoading}
+          </a>
           {hasContactEmail ? (
-            <div className="mt-5">
-              <a
-                href={`mailto:${effectiveContactEmail}`}
-                className="inline-flex items-center min-h-[52px] text-[15px] font-medium text-[var(--ink-heading)] underline underline-offset-4 hover:opacity-75 transition-opacity"
-              >
-                {CALENDAR_CONFIG.fallbackNoTimeWorks}
-              </a>
-            </div>
+            <a href={`mailto:${effectiveContactEmail}`} className="bf-link">
+              {CALENDAR_CONFIG.fallbackNoTimeWorks}
+            </a>
           ) : null}
+          <p className="bf-muted">{CALENDAR_CONFIG.closingNote}</p>
         </div>
-      )}
-    </div>
+      ) : null}
+    </section>
   );
 }
